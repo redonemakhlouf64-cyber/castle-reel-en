@@ -20,7 +20,7 @@ concurrency:
   group: castle-stills-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
 env:
   BLENDER_VERSION: "4.5.17"
   PYTHONUNBUFFERED: "1"
@@ -46,6 +46,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-dejavu-core ffmpeg
+          pip install -q pillow
           fc-cache -f >/dev/null 2>&1 || true
       - name: Compile + tests
         run: |
@@ -65,6 +66,34 @@ jobs:
         run: |
           "$BLENDER_BIN" -b --python-exit-code 1 --python scripts/render.py -- --stills "${{ inputs.spec }}" \
             --preset "${{ inputs.preset }}" --out output/stills
+      - name: Publish previews to repo
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          src = Path("output/stills"); out = Path("preview/latest"); out.mkdir(parents=True, exist_ok=True)
+          fs = sorted(src.glob("*.png"))
+          if not fs:
+              raise SystemExit("no stills")
+          tw, th = 360, 640
+          cols = 5; rows = (len(fs) + cols - 1) // cols
+          sheet = Image.new("RGB", (tw * cols, th * rows), (12, 12, 14)); d = ImageDraw.Draw(sheet)
+          for i, f in enumerate(fs):
+              im = Image.open(f).convert("RGB")
+              im.save(out / (f.stem + ".jpg"), quality=88)
+              x, y = (i % cols) * tw, (i // cols) * th
+              sheet.paste(im.resize((tw, th)), (x, y))
+              d.text((x + 8, y + 8), f.stem, fill=(255, 220, 90))
+          sheet.save(out / "sheet.jpg", quality=88)
+          print("published", len(fs), "stills")
+          PY
+          git config user.name "redonemakhlouf64-cyber"
+          git config user.email "redonemakhlouf64-cyber@users.noreply.github.com"
+          git add preview/latest
+          git commit -m "Update preview stills [skip ci]" || true
+          git pull --rebase origin main || true
+          git push || true
       - name: Upload
         if: always()
         uses: actions/upload-artifact@v4

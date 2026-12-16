@@ -7,3 +7,8 @@ logs/
 node_modules/
 .DS_Store
 *.part
+audio/mix.wav
+audio/score.wav
+audio/soundfont/
+narration/lines/
+*.encoding.mp4
