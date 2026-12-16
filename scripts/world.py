@@ -416,6 +416,31 @@ def build_gate():
             "wood" if i % 2 else "wood_lt", "Gate", parent=g, local=True)
     box("gate_iron_1", (0, -.2, 1.4), (5.2, .15, .3), "iron", "Gate", parent=g, local=True)
     box("gate_iron_2", (0, -.2, 4.1), (5.2, .15, .3), "iron", "Gate", parent=g, local=True)
+    # the gate splinters under the ram, then the portcullis takes over
+    g.keyframe_insert("scale", frame=F(0))
+    g.keyframe_insert("scale", frame=F(T_GATE + .3))
+    g.rotation_euler = (0, 0, 0)
+    g.keyframe_insert("rotation_euler", frame=F(T_GATE + .3))
+    g.rotation_euler = (math.radians(-9), 0, math.radians(2))
+    g.keyframe_insert("rotation_euler", frame=F(T_GATE + 1.6))
+    g.scale = (.001, .001, 1)
+    g.keyframe_insert("scale", frame=F(T_GATE + 2.2))
+    # splinters
+    rnd = _rnd(303)
+    for i in range(14):
+        x = rnd.uniform(-2.4, 2.4); y = -12.1 + rnd.uniform(-.3, .3); z = rnd.uniform(.6, 5.0)
+        sp = box(f"gate_splinter_{i}", (x, y, z), (rnd.uniform(.08, .22), rnd.uniform(.08, .2), rnd.uniform(.3, 1.0)),
+                 "wood_lt" if i % 2 else "wood", "FX")
+        sp.rotation_euler = (rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))
+        sp.scale = (.001, .001, .001)
+        sp.keyframe_insert("scale", frame=F(0))
+        sp.keyframe_insert("scale", frame=F(T_GATE + 1.4))
+        sp.scale = (rnd.uniform(.08, .22), rnd.uniform(.08, .2), rnd.uniform(.3, 1.0))
+        sp.keyframe_insert("scale", frame=F(T_GATE + 1.5))
+        sp.location = (x, y, z); sp.keyframe_insert("location", frame=F(T_GATE + 1.4))
+        sp.location = (x + rnd.uniform(-2, 2), y + rnd.uniform(-1, 1), z + rnd.uniform(-1, 1))
+        sp.keyframe_insert("location", frame=F(T_GATE + 3.0))
+        sp.scale = (.001, .001, .001); sp.keyframe_insert("scale", frame=F(T_GATE + 3.2))
     # portcullis grid, starts hidden above, drops at T_PORTCULLIS
     p = empty("portcullis", (0, -11.65, 6.0), "Gate")
     p.keyframe_insert("scale", frame=F(0))
@@ -448,6 +473,12 @@ def build_gate():
     d.keyframe_insert("rotation_euler", frame=F(T_PORTCULLIS + .3))
     d.rotation_euler = (math.radians(-72), 0, 0)
     d.keyframe_insert("rotation_euler", frame=F(T_PORTCULLIS + 1.7))
+    # a charred wooden beam kept as a memorial (final loop shot)
+    cb = empty("charred_beam", (6.2, -10.4, 0), "Gate")
+    for i in range(4):
+        b = box(f"charred_plank_{i}", (0, 0, 1.0 + i * .08), (.38, 2.6, .18),
+                "wood_dk" if i % 2 else "black", "Gate", parent=cb, local=True,
+                rot=(0, math.radians(78), math.radians(8)))
     # chains (simple vertical iron lines from the gatehouse)
     for sx in (-2.3, 2.3):
         for k in range(8):
