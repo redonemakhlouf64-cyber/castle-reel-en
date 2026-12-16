@@ -1,0 +1,45 @@
+name: Publish voice-over artifact
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Voice-over workflow run id containing the narration artifact"
+        required: true
+        default: "49815757820"
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: narration
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: narration
+      - name: Verify and publish
+        run: |
+          ls -la narration
+          test -s narration/vo.wav
+          test -s narration/vo_timing.json
+          python3 - <<'PY'
+          import json, wave
+          w = wave.open('narration/vo.wav'); print('vo.wav', w.getnframes()/w.getframerate(), 's', w.getnchannels(), 'ch')
+          t = json.load(open('narration/vo_timing.json')); print('lines', len(t['lines']), 'voice', t['voice'])
+          assert len(t['lines']) == 29
+          assert abs(w.getnframes()/w.getframerate() - 99.0) < 0.1
+          PY
+          git config user.name "redonemakhlouf64-cyber"
+          git config user.email "redonemakhlouf64-cyber@users.noreply.github.com"
+          git add narration/vo.wav narration/vo_timing.json narration/progress.json narration/lines
+          git commit -m "Publish English voice-over (29 lines) [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -X theirs origin main && git push origin main && break
+            sleep 4
+          done
+          git log --oneline -3
