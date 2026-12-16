@@ -353,10 +353,10 @@ def build_cast():
         P[f"sapper_{i}"] = p
 
     # ---- raiders ------------------------------------------------------------
-    raider_spots = [(-14, -24, -14, 90), (-9, -27, -14, 90), (-4, -25, -14, 90),
-                    (3, -26, -14, 90), (8, -24, -14, 90), (14, -28, -14, 90),
-                    (-17, -31, -14, 90), (17, -32, -14, 90), (-6, -32, -14, 90),
-                    (6, -33, -14, 90)]
+    raider_spots = [(-14, -24, 0, 90), (-9, -27, 0, 90), (-4, -25, 0, 90),
+                    (3, -26, 0, 90), (8, -24, 0, 90), (14, -28, 0, 90),
+                    (-17, -31, 0, 90), (17, -32, 0, 90), (-6, -32, 0, 90),
+                    (6, -33, 0, 90)]
     for i, (x, y, z, r) in enumerate(raider_spots):
         p = make_person(f"raider_{i}", x, y, z, r, "raider", 100 + i)
         hide(p, 7.2, 31.4, False)
@@ -373,26 +373,26 @@ def build_cast():
 
     # ram crew
     for i, x in enumerate((-3.2, -1.0, 1.0, 3.2)):
-        p = make_person(f"ram_crew_{i}", x, -30, -14, 90, "raider", 120 + i)
+        p = make_person(f"ram_crew_{i}", x, -30, 0, 90, "raider", 120 + i)
         hide(p, 49.4, 56.5, False)
-        walk(p, 49.6, 53.0, (x, -30, -14), (x, -15.5, 0), phase=i * .5)
-        idle(p, 53.2, 56.5, (x, -15.5, 0), 90, arm_l=25, arm_r=-25)
+        walk(p, 49.6, 53.0, (x, -30, 0), (x, -15.5, 0.15), phase=i * .5)
+        idle(p, 53.2, 56.5, (x, -15.5, 0.15), 90, arm_l=25, arm_r=-25)
         P[f"ram_crew_{i}"] = p
 
     # camp guards / blockade
     for i in range(8):
         x = rnd.uniform(-26, 26); y = rnd.uniform(-45, -32)
-        p = make_person(f"camp_raider_{i}", x, y, -14, rnd.uniform(0, 360), "raider", 140 + i)
+        p = make_person(f"camp_raider_{i}", x, y, 0, rnd.uniform(0, 360), "raider", 140 + i)
         hide(p, 59.8, 75.0, False)
-        idle(p, 60.0, 74.8, (x, y, -14), rnd.uniform(0, 360), arm_l=8, arm_r=-8)
+        idle(p, 60.0, 74.8, (x, y, 0), rnd.uniform(0, 360), arm_l=8, arm_r=-8)
         P[f"camp_raider_{i}"] = p
 
     # siege tower crew
     for i, (x, y) in enumerate([(-6, -24), (-2, -24)]):
-        p = make_person(f"tower_crew_{i}", x, y, -14, 90, "raider", 160 + i)
+        p = make_person(f"tower_crew_{i}", x, y, 0, 90, "raider", 160 + i)
         hide(p, 38.5, 49.4, False)
-        walk(p, 38.6, 42.0, (x, y - 8, -14), (x, y, -14), phase=i * .4)
-        idle(p, 42.1, 49.3, (x, y, -14), 90, arm_l=8, arm_r=-8)
+        walk(p, 38.6, 42.0, (x, y - 8, 0), (x, y, 0), phase=i * .4)
+        idle(p, 42.1, 49.3, (x, y, 0), 90, arm_l=8, arm_r=-8)
         P[f"tower_crew_{i}"] = p
 
     # ---- workers / masons ---------------------------------------------------
@@ -420,17 +420,17 @@ def build_cast():
 
     # ---- catapult crew ------------------------------------------------------
     for i, (x, y) in enumerate([(-21, -38), (-17, -38), (-19, -35)]):
-        p = make_person(f"cat_crew_{i}", x, y, -14, 90, "raider", 240 + i)
+        p = make_person(f"cat_crew_{i}", x, y, 0, 90, "raider", 240 + i)
         hide(p, 74.8, 82.0, False)
-        idle(p, 75.0, 76.0, (x, y, -14), 90, arm_l=10, arm_r=-10)
-        key_all(p, F(76.4), loc=(x, y, -14), rot=90, arm_l=80, arm_r=-80, head=-8)
-        idle(p, 77.0, 81.8, (x, y, -14), 90, arm_l=35, arm_r=-35)
+        idle(p, 75.0, 76.0, (x, y, 0), 90, arm_l=10, arm_r=-10)
+        key_all(p, F(76.4), loc=(x, y, 0), rot=90, arm_l=80, arm_r=-80, head=-8)
+        idle(p, 77.0, 81.8, (x, y, 0), 90, arm_l=35, arm_r=-35)
         P[f"cat_crew_{i}"] = p
 
     # commander
-    c = make_person("commander", 0, -40, -14, 0, "commander", 260)
+    c = make_person("commander", 0, -40, 0, 0, "commander", 260)
     hide(c, 60.0, 75.0, False)
-    idle(c, 60.2, 74.8, (0, -40, -14), 0, arm_l=6, arm_r=-6, head=2)
+    idle(c, 60.2, 74.8, (0, -40, 0), 0, arm_l=6, arm_r=-6, head=2)
     P["commander"] = c
 
     return P

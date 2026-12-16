@@ -56,18 +56,18 @@ def build_terrain():
     # desert floor
     box("desert_floor", (0, 0, -14.2), (420, 420, 0.8), "sand", "Terrain")
     # wide, stepped mesa: three strata with irregular corners
-    box("mesa_base", (0, 0, -11.0), (96, 96, 6.0), "rock_dark", "Terrain")
-    box("mesa_mid", (0, 0, -7.2), (86, 86, 4.5), "rock", "Terrain")
-    box("mesa_top", (0, 0, -3.6), (76, 76, 3.5), "sand_dark", "Terrain")
+    box("mesa_base", (0, 0, -11.0), (164, 164, 6.0), "rock_dark", "Terrain")
+    box("mesa_mid", (0, 0, -7.2), (154, 154, 4.5), "rock", "Terrain")
+    box("mesa_top", (0, 0, -3.6), (144, 144, 3.5), "sand_dark", "Terrain")
     # top surface ring where the moat will be cut
     # inner platform (inside moat)
     box("plateau_inner", (0, 0, -1.25), (27.5, 27.5, 2.5), "sand", "Terrain")
     # outer platform: four slabs around the moat ring
     for nm, loc, size in [
-        ("plat_n", (0, 26.6, -1.25), (72, 18.8, 2.5)),
-        ("plat_s", (0, -26.6, -1.25), (72, 18.8, 2.5)),
-        ("plat_e", (26.6, 0, -1.25), (18.8, 36, 2.5)),
-        ("plat_w", (-26.6, 0, -1.25), (18.8, 36, 2.5)),
+        ("plat_n", (0, 43.4, -1.25), (140, 52, 2.5)),
+        ("plat_s", (0, -43.4, -1.25), (140, 52, 2.5)),
+        ("plat_e", (43.5, 0, -1.25), (52, 35, 2.5)),
+        ("plat_w", (-43.5, 0, -1.25), (52, 35, 2.5)),
     ]:
         box(nm, loc, size, "sand", "Terrain")
     # moat floor + stone lining
@@ -128,7 +128,7 @@ def build_terrain():
             subdiv=1, material="rock", coll="Terrain", scale=(rnd.uniform(.7, 1.4), rnd.uniform(.7, 1.4), rnd.uniform(.5, 1.0)))
     # stone path from the gate, down the south face
     for i in range(12):
-        box(f"path_{i}", (0, -18.5 - i * 2.2, -0.15 - i * 1.1),
+        box(f"path_{i}", (0, -18.5 - i * 2.2, -0.12),
             (5.0, 2.3, 0.25), "stone_lt" if i % 2 else "sand_light", "Terrain")
     return {"covers": covers, "water": water}
 
@@ -138,7 +138,7 @@ def build_palms():
     spots = [(-31, -22), (-28, -16), (-38, -30), (-24, -27), (-33, -10),
              (34, -30), (30, 26), (-32, 28), (28, -34), (-40, 8)]
     for i, (x, y) in enumerate(spots):
-        z = -13.9
+        z = 0.0
         trunk_h = rnd.uniform(4, 7)
         for j in range(int(trunk_h / 0.7)):
             box(f"palm_{i}_trunk_{j}", (x + j * .06, y + j * .03, z + .35 + j * .7),
@@ -157,7 +157,7 @@ def build_palms():
 # ---------------------------------------------------------------------------
 def layer_group(name, z, coll="Castle"):
     e = empty(name, (0, 0, z), coll)
-    e.scale = (1, 1, 0.001)
+    e.scale = (.001, .001, .001)
     return e
 
 
@@ -170,7 +170,7 @@ def build_wall(name, half, height, thick, build_start, build_end, material="ston
         z = li * 0.5
         e = layer_group(f"{name}_L{li:02d}", z, coll)
         e.keyframe_insert("scale", frame=F(0))
-        e.scale = (1, 1, 0.001)
+        e.scale = (.001, .001, .001)
         e.keyframe_insert("scale", frame=F(build_start + li * layer_time))
         e.scale = (1, 1, 1)
         e.keyframe_insert("scale", frame=F(min(build_end, build_start + li * layer_time + 0.45)))
@@ -210,7 +210,7 @@ def build_merlons(name, half, z, height=1.2, thick=1.5, build_start=18.2, build_
                   material="stone_lt", coll="Castle", gate=True):
     e = layer_group(name, z, coll)
     e.keyframe_insert("scale", frame=F(0))
-    e.scale = (1, 1, 0.001)
+    e.scale = (.001, .001, .001)
     e.keyframe_insert("scale", frame=F(build_start))
     e.scale = (1, 1, 1)
     e.keyframe_insert("scale", frame=F(build_end))
@@ -231,7 +231,7 @@ def build_merlons(name, half, z, height=1.2, thick=1.5, build_start=18.2, build_
 def round_tower(name, x, y, radius, height, build_start, build_end, coll="Castle",
                 bullet=0.0, material="stone"):
     e = empty(name, (x, y, 0), coll)
-    e.scale = (1, 1, 0.001)
+    e.scale = (.001, .001, .001)
     e.keyframe_insert("scale", frame=F(0))
     e.keyframe_insert("scale", frame=F(build_start))
     e.scale = (1, 1, 1)
@@ -276,7 +276,7 @@ def build_castle():
             ob.keyframe_insert("scale", frame=F(T_RAISE - .4))
             ob.scale = (1, 1, 1)
             ob.keyframe_insert("scale", frame=F(T_RAISE - .4))
-            ob.scale = (1, 1, .001)
+            ob.scale = (.001, .001, .001)
             ob.keyframe_insert("scale", frame=F(T_RAISE + .2))
     # corner towers
     for sx in (-1, 1):
@@ -286,7 +286,7 @@ def build_castle():
     # gatehouse towers
     for sx in (-1, 1):
         e = empty(f"gate_tower_{sx}", (sx * 4.2, -12, 0), "Castle")
-        e.scale = (1, 1, 0.001)
+        e.scale = (.001, .001, .001)
         e.keyframe_insert("scale", frame=F(T_STONE + .5))
         e.scale = (1, 1, 1)
         e.keyframe_insert("scale", frame=F(T_STONE + 2.8))
@@ -295,11 +295,17 @@ def build_castle():
             box(f"gate_tower_m_{sx}_{k}", (0, 0, 12.4), (.8, 2.2, 1.2) if k % 2 else (3.0, .7, 1.2),
                 "stone_lt", "Castle", parent=e, local=True,
                 rot=(0, 0, 0) if k % 2 else (0, 0, math.pi / 2))
-    # gate arch / lintel
-    box("gate_lintel", (0, -12, 7.0), (6.4, 2.0, 2.0), "stone_lt", "Castle")
+    # gate arch / lintel (appear with the stone gatehouse, not before)
+    gh = empty("gate_house_group", (0, 0, 0), "Castle")
+    gh.scale = (.001, .001, .001)
+    gh.keyframe_insert("scale", frame=F(0))
+    gh.keyframe_insert("scale", frame=F(T_STONE - .1))
+    gh.scale = (1, 1, 1)
+    gh.keyframe_insert("scale", frame=F(T_STONE + .5))
+    box("gate_lintel", (0, -12, 7.0), (6.4, 2.0, 2.0), "stone_lt", "Castle", parent=gh, local=True)
     for i in range(5):
         box(f"gate_arch_{i}", (-2.0 + i * 1.0, -13.0, 5.3), (0.8, 0.7, 1.0),
-            "stone" if i % 2 else "stone_dk", "Castle")
+            "stone" if i % 2 else "stone_dk", "Castle", parent=gh, local=True)
     # keep
     build_keep()
     # second outer wall (larger, built late)
@@ -313,14 +319,14 @@ def build_castle():
     # outer gatehouse
     for sx in (-1, 1):
         ge = empty(f"outer_gate_group_{sx}", (sx * 4.2, -26, 0), "Castle")
-        ge.scale = (1, 1, .001)
+        ge.scale = (.001, .001, .001)
         ge.keyframe_insert("scale", frame=F(T_SECOND + .5))
         ge.scale = (1, 1, 1)
         ge.keyframe_insert("scale", frame=F(T_SECOND + 2.6))
         box(f"outer_gate_tower_{sx}", (0, 0, 6.0), (3.2, 2.4, 12.0),
             "stone", "Castle", parent=ge, local=True)
     gl = empty("outer_lintel_group", (0, -26, 0), "Castle")
-    gl.scale = (1, 1, .001)
+    gl.scale = (.001, .001, .001)
     gl.keyframe_insert("scale", frame=F(T_SECOND + .5))
     gl.scale = (1, 1, 1)
     gl.keyframe_insert("scale", frame=F(T_SECOND + 2.6))
@@ -329,7 +335,7 @@ def build_castle():
 
 def build_keep():
     e = empty("keep", (0, 8, 0), "Castle")
-    e.scale = (1, 1, 0.001)
+    e.scale = (.001, .001, .001)
     e.keyframe_insert("scale", frame=F(0))
     e.keyframe_insert("scale", frame=F(T_KEEP))
     e.scale = (1, 1, 1)
@@ -390,7 +396,7 @@ def build_palisade():
     e.keyframe_insert("scale", frame=F(11.0))
     e.scale = (1, 1, .28)
     e.keyframe_insert("scale", frame=F(14.0))
-    e.scale = (1, 1, .001)
+    e.scale = (.001, .001, .001)
     e.keyframe_insert("scale", frame=F(16.0))
     return e
 
@@ -447,7 +453,7 @@ def build_gate():
         sp.scale = (.001, .001, .001); sp.keyframe_insert("scale", frame=F(T_GATE + 3.2))
     # portcullis grid, starts hidden above, drops at T_PORTCULLIS
     p = empty("portcullis", (0, -11.65, 6.0), "Gate")
-    p.scale = (1, 1, .001)
+    p.scale = (.001, .001, .001)
     p.keyframe_insert("scale", frame=F(0))
     p.keyframe_insert("scale", frame=F(T_PORTCULLIS - .2))
     p.scale = (1, 1, 1)
@@ -623,7 +629,7 @@ def build_camp():
         x = rnd.uniform(-30, 30); y = rnd.uniform(-52, -34)
         if abs(x) < 8 and y > -44:
             continue
-        e = empty(f"tent_{i}", (x, y, -14), "Camp")
+        e = empty(f"tent_{i}", (x, y, 0), "Camp")
         h = rnd.uniform(2.4, 3.6)
         box(f"tent_cloth_{i}", (0, 0, h / 2), (rnd.uniform(3, 5), rnd.uniform(3, 5), h),
             "red" if i % 3 == 0 else ("cloth" if i % 3 == 1 else "teal"), "Camp", parent=e, local=True)
@@ -638,10 +644,10 @@ def build_camp():
     for i in range(18):
         x = -34 + i * 4
         y = -34
-        box(f"camp_stake_{i}", (x, y, -12.8), (.3, .3, 2.4), "wood_dk", "Camp",
+        box(f"camp_stake_{i}", (x, y, 1.2), (.3, .3, 2.4), "wood_dk", "Camp",
             rot=(0, 0, rnd.uniform(-.1, .1)))
     # command tent
-    e = empty("command_tent", (0, -46, -14), "Camp")
+    e = empty("command_tent", (0, -46, 0), "Camp")
     box("command_tent_body", (0, 0, 2.2), (6.5, 5.0, 4.4), "red", "Camp", parent=e, local=True)
     ico("command_tent_top", (0, 0, 4.5), radius=1.6, subdiv=1, material="red_lt",
         coll="Camp", scale=(2.0, 1.6, .6), parent=e, local=True)
@@ -653,19 +659,19 @@ def build_camp():
 def fire_pit(parent, i):
     for k in range(3):
         a = k / 3 * math.tau
-        box(f"fire_log_{i}_{k}", (math.cos(a) * .5, math.sin(a) * .5, -13.4),
+        box(f"fire_log_{i}_{k}", (math.cos(a) * .5, math.sin(a) * .5, .12),
             (1.1, .22, .22), "wood_dk", "Camp", rot=(0, 0, a), parent=parent, local=True)
-    ico(f"fire_{i}", (0, 0, -12.9), radius=.5, subdiv=1, material="fire",
+    ico(f"fire_{i}", (0, 0, .65), radius=.5, subdiv=1, material="fire",
         coll="Camp", scale=(.8, .8, 1.4), parent=parent, local=True)
 
 
 def build_siege_tower():
-    e = empty("siege_tower", (-4, -43, -14), "Siege")
+    e = empty("siege_tower", (-4, -43, 0), "Siege")
     # move into position during the reveal / before the wall raise
-    e.location = (-4, -43, -14)
+    e.location = (-4, -43, 0)
     e.keyframe_insert("location", frame=F(0))
     e.keyframe_insert("location", frame=F(38.4))
-    e.location = (-4, -25.5, -14)
+    e.location = (-4, -25.5, 0)
     e.keyframe_insert("location", frame=F(42.0))
     # frame
     for sx in (-3, 3):
@@ -685,7 +691,7 @@ def build_siege_tower():
         box(f"st_ladder_rung_{y}", (0, 2.4, y), (5.0, .15, .15), "wood_lt", "Siege", parent=e, local=True)
     # wheels
     for sx in (-3.2, 3.2):
-        cylinder(f"st_wheel_{sx}", (sx, 0, -13.2), radius=1.2, depth=.35, verts=12,
+        cylinder(f"st_wheel_{sx}", (sx, 0, 1.2), radius=1.2, depth=.35, verts=12,
                  material="wood_dk", coll="Siege", rot=(0, math.pi / 2, 0), parent=e, local=True)
     # hide before its reveal (scale root, so all children disappear)
     e.scale = (.001, .001, .001)
@@ -697,10 +703,10 @@ def build_siege_tower():
 
 
 def build_ram():
-    e = empty("battering_ram", (0, -54, -14), "Siege")
+    e = empty("battering_ram", (0, -34, 0), "Siege")
     e.keyframe_insert("location", frame=F(0))
     e.keyframe_insert("location", frame=F(49.5))
-    e.location = (0, -27.0, -14)
+    e.location = (0, -27.0, 0)
     e.keyframe_insert("location", frame=F(51.0))
     e.location = (0, -14.5, 0.0)
     e.keyframe_insert("location", frame=F(53.0))
@@ -713,7 +719,7 @@ def build_ram():
     # wheels
     for sx in (-2.3, 2.3):
         for sy in (-1.6, 1.6):
-            cylinder(f"ram_wheel_{sx}_{sy}", (sx, sy, -13.1), radius=.7, depth=.3, verts=10,
+            cylinder(f"ram_wheel_{sx}_{sy}", (sx, sy, .9), radius=.7, depth=.3, verts=10,
                      material="wood_dk", coll="Siege", rot=(0, math.pi / 2, 0), parent=e, local=True)
     # log, swings
     log = empty("ram_log", (0, 0.8, 2.0), "Siege")
@@ -738,7 +744,7 @@ def build_ram():
 
 
 def build_catapult():
-    e = empty("catapult", (-19, -40, -14), "Siege")
+    e = empty("catapult", (-19, -40, 0), "Siege")
     e.scale = (.001, .001, .001)
     e.keyframe_insert("scale", frame=F(0))
     e.keyframe_insert("scale", frame=F(74.8))
@@ -761,14 +767,14 @@ def build_catapult():
     arm.rotation_euler = (math.radians(48), 0, 0)
     arm.keyframe_insert("rotation_euler", frame=F(76.8))
     # boulder leaves the bucket
-    rock = ico("cat_boulder", (-19, -31.5, -10.2), radius=1.5, subdiv=2, material="rock",
+    rock = ico("cat_boulder", (-19, -31.5, 7.0), radius=1.5, subdiv=2, material="rock",
                coll="Siege", scale=(1.1, 1.0, .95))
     rock.hide_render = True
     for f, hidden in [(0, True), (76.8, True), (76.9, False), (79.2, False), (79.3, True)]:
         rock.hide_render = hidden
         rock.keyframe_insert("hide_render", frame=F(f))
-    pts = [(76.9, (-19, -31.5, -10.0)), (78.0, (-14, -23, 2)),
-           (79.2, (-5, -12, 6))]
+    pts = [(76.9, (-19, -31.5, 7.5)), (78.0, (-14, -23, 13.5)),
+           (79.2, (-5, -12, 6.0))]
     for f, loc in pts:
         rock.location = loc
         rock.keyframe_insert("location", frame=F(f))
@@ -824,9 +830,9 @@ def build_ladders():
         for y in range(1, 14):
             box(f"lad_rung_{i}_{y}", (0, 0, y * .62), (2.0, .13, .13), "wood_lt", "Siege",
                 parent=e, local=True)
-        e.scale = (1, 1, .001)
+        e.scale = (.001, .001, .001)
         e.keyframe_insert("scale", frame=F(0))
-        e.scale = (1, 1, .001)
+        e.scale = (.001, .001, .001)
         e.keyframe_insert("scale", frame=F(17.4))
         e.scale = (1, 1, 1)
         e.keyframe_insert("scale", frame=F(18.2))
@@ -938,7 +944,7 @@ def build_lights():
     for i, (x, y) in enumerate([(-7, 7), (0, 8), (7, 7), (-7, -8), (7, -8)]):
         V.point(f"fire_light_{i}", (x, y, 2.2), energy=300, radius=1.2, color=(1.0, .38, .12))
     for i in range(3):
-        V.point(f"camp_light_{i}", (-20 + i * 20, -42, -12.5), energy=220, radius=1.0, color=(1.0, .42, .15))
+        V.point(f"camp_light_{i}", (-20 + i * 20, -42, 1.5), energy=220, radius=1.0, color=(1.0, .42, .15))
     return {"sun": sun}
 
 

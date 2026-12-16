@@ -89,6 +89,9 @@ def mat(name, color=None, rough=0.82, metal=0.0, emit=None, emit_strength=0.0,
         bsdf.inputs["Metallic"].default_value = 0.25
         bsdf.inputs["Emission Color"].default_value = (0.02, 0.10, 0.12, 1)
         bsdf.inputs["Emission Strength"].default_value = 0.25
+    if name in ("fire", "fire_hot", "lava"):
+        bsdf.inputs["Emission Color"].default_value = c
+        bsdf.inputs["Emission Strength"].default_value = 9.0 if name == "fire" else 13.0
     if emit is not None:
         bsdf.inputs["Emission Color"].default_value = emit
         bsdf.inputs["Emission Strength"].default_value = emit_strength
