@@ -332,6 +332,26 @@ def build_cast():
         idle(p3, 86.0, 99.0, (x, y, 11), r, arm_l=6, arm_r=-6, head_turn=8)
         P[f"guard_final_{i}"] = p3
 
+    # ---- southern parapet defenders (hero coverage in s07) -----------------
+    for i, (x, y) in enumerate([(-4.2, -12.55), (0.0, -12.55), (4.2, -12.55)]):
+        p = make_person(f"parapet_guard_{i}", x, y, 8.0, 0, "guard", 330 + i)
+        hide(p, 18.0, 31.2, False)
+        stance = [(18.2, 20.8, 8, -4), (21.0, 22.6, 4, 22), (22.8, 24.3, 10, -8)]
+        for a, b, arm, head in stance:
+            idle(p, a, b, (x, y, 8.0), 0, arm_l=8, arm_r=-8, head=head, head_turn=-8 if i % 2 else 8)
+        # pop up, throw, drop behind the stone teeth
+        key_all(p, F(21.2), loc=(x, y, 8.0), rot=0, arm_l=15, arm_r=145, leg_l=-6, leg_r=6, head=-12, lean=-6)
+        key_all(p, F(22.1), loc=(x, y, 8.0), rot=0, arm_l=18, arm_r=18, leg_l=-4, leg_r=4, head=4, lean=2)
+        key_all(p, F(23.0), loc=(x, y, 8.0), rot=0, arm_l=12, arm_r=165, leg_l=-6, leg_r=6, head=-14, lean=-8)
+        P[f"parapet_guard_{i}"] = p
+
+    # ---- sappers at the wall base -----------------------------------------
+    for i, (x, y) in enumerate([(-5.0, -13.4), (-3.8, -13.6), (-2.6, -13.3)]):
+        p = make_person(f"sapper_{i}", x, y, 0, 0, "raider", 350 + i)
+        hide(p, 24.5, 28.4, False)
+        dig(p, 24.7, 28.2, (x, y, 0), 0)
+        P[f"sapper_{i}"] = p
+
     # ---- raiders ------------------------------------------------------------
     raider_spots = [(-14, -24, -14, 90), (-9, -27, -14, 90), (-4, -25, -14, 90),
                     (3, -26, -14, 90), (8, -24, -14, 90), (14, -28, -14, 90),

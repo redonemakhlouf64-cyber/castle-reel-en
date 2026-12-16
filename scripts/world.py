@@ -103,9 +103,9 @@ def build_terrain():
     ]:
         ob = box(nm, loc, (size[0], size[1], 0.001), "water", "Moat")
         ob.scale = (size[0], size[1], 0.001)
-        ob.keyframe_insert("scale", frame=F(T_MOAT + 1.0))
+        ob.keyframe_insert("scale", frame=F(T_MOAT + 0.5))
         ob.scale = (size[0], size[1], size[2])
-        ob.keyframe_insert("scale", frame=F(T_MOAT + 3.2))
+        ob.keyframe_insert("scale", frame=F(T_MOAT + 2.9))
         water.append(ob)
     # a little oasis river on the desert floor, west/south
     for i, (x, y) in enumerate([(-37, -27), (-33, -24), (-30, -20), (-27, -16), (-26, -12)]):
@@ -231,8 +231,8 @@ def build_merlons(name, half, z, height=1.2, thick=1.5, build_start=18.2, build_
 def round_tower(name, x, y, radius, height, build_start, build_end, coll="Castle",
                 bullet=0.0, material="stone"):
     e = empty(name, (x, y, 0), coll)
-    e.keyframe_insert("scale", frame=F(0))
     e.scale = (1, 1, 0.001)
+    e.keyframe_insert("scale", frame=F(0))
     e.keyframe_insert("scale", frame=F(build_start))
     e.scale = (1, 1, 1)
     e.keyframe_insert("scale", frame=F(build_end))
@@ -739,6 +739,11 @@ def build_ram():
 
 def build_catapult():
     e = empty("catapult", (-19, -40, -14), "Siege")
+    e.scale = (.001, .001, .001)
+    e.keyframe_insert("scale", frame=F(0))
+    e.keyframe_insert("scale", frame=F(74.8))
+    e.scale = (1, 1, 1)
+    e.keyframe_insert("scale", frame=F(75.0))
     box("cat_base", (0, 0, .7), (6.0, 4.0, 1.4), "wood_dk", "Siege", parent=e, local=True)
     for sx in (-2.4, 2.4):
         for sy in (-1.4, 1.4):
@@ -927,8 +932,8 @@ def build_lights():
     sun = V.sun("Sun", energy=4.5, angle=.03, color=(1.0, .86, .68))
     sun.rotation_euler = (math.radians(56), 0, math.radians(25))
     # fill / bounce
-    V.area("Fill", (18, -22, 18), energy=1800, size=28, color=(.72, .83, 1.0), target=(0, 0, 4))
-    V.area("Rim", (-24, -30, 14), energy=900, size=18, color=(1.0, .72, .42), target=(0, 0, 3))
+    V.area("Fill", (18, -22, 18), energy=520, size=28, color=(.72, .83, 1.0), target=(0, 0, 4))
+    V.area("Rim", (-24, -30, 14), energy=320, size=18, color=(1.0, .72, .42), target=(0, 0, 3))
     # fire lights
     for i, (x, y) in enumerate([(-7, 7), (0, 8), (7, 7), (-7, -8), (7, -8)]):
         V.point(f"fire_light_{i}", (x, y, 2.2), energy=300, radius=1.2, color=(1.0, .38, .12))

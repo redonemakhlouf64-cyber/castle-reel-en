@@ -21,40 +21,40 @@ FONT_SERIF = ROOT / "assets" / "DejaVuSerif-Bold.ttf"
 # Palette (linear-ish sRGB values are fine for stylised work)
 # ---------------------------------------------------------------------------
 PAL = {
-    "sand":      (0.72, 0.56, 0.36, 1),
-    "sand_light":(0.82, 0.67, 0.46, 1),
-    "sand_dark": (0.55, 0.40, 0.25, 1),
-    "rock":      (0.47, 0.42, 0.35, 1),
-    "rock_dark": (0.31, 0.28, 0.24, 1),
-    "stone":     (0.62, 0.56, 0.44, 1),
-    "stone_lt":  (0.74, 0.67, 0.53, 1),
-    "stone_dk":  (0.43, 0.38, 0.30, 1),
-    "mortar":    (0.38, 0.34, 0.27, 1),
-    "wood":      (0.42, 0.25, 0.12, 1),
-    "wood_lt":   (0.58, 0.36, 0.18, 1),
-    "wood_dk":   (0.26, 0.15, 0.08, 1),
-    "iron":      (0.20, 0.22, 0.24, 1),
-    "iron_lt":   (0.36, 0.38, 0.40, 1),
-    "gold":      (0.82, 0.58, 0.18, 1),
-    "red":       (0.55, 0.10, 0.08, 1),
-    "red_lt":    (0.75, 0.18, 0.12, 1),
-    "teal":      (0.06, 0.38, 0.38, 1),
-    "teal_lt":   (0.10, 0.52, 0.50, 1),
-    "blue":      (0.10, 0.24, 0.42, 1),
-    "green":     (0.22, 0.36, 0.14, 1),
-    "green_lt":  (0.36, 0.52, 0.20, 1),
-    "wheat":     (0.78, 0.62, 0.24, 1),
-    "water":     (0.05, 0.28, 0.36, 1),
-    "black":     (0.01, 0.01, 0.01, 1),
-    "white":     (0.92, 0.89, 0.82, 1),
-    "skin":      (0.68, 0.48, 0.33, 1),
-    "skin_dk":   (0.47, 0.30, 0.20, 1),
-    "cloth":     (0.84, 0.79, 0.67, 1),
-    "purple":    (0.28, 0.10, 0.30, 1),
-    "orange":    (0.85, 0.34, 0.08, 1),
-    "fire":      (1.0, 0.32, 0.03, 1),
-    "fire_hot":  (1.0, 0.72, 0.20, 1),
-    "smoke":     (0.18, 0.17, 0.16, 1),
+    "sand":      (0.40, 0.29, 0.17, 1),
+    "sand_light":(0.50, 0.37, 0.22, 1),
+    "sand_dark": (0.30, 0.21, 0.12, 1),
+    "rock":      (0.26, 0.22, 0.17, 1),
+    "rock_dark": (0.16, 0.14, 0.12, 1),
+    "stone":     (0.35, 0.30, 0.23, 1),
+    "stone_lt":  (0.46, 0.40, 0.31, 1),
+    "stone_dk":  (0.24, 0.21, 0.16, 1),
+    "mortar":    (0.20, 0.18, 0.14, 1),
+    "wood":      (0.26, 0.14, 0.06, 1),
+    "wood_lt":   (0.38, 0.22, 0.10, 1),
+    "wood_dk":   (0.14, 0.08, 0.04, 1),
+    "iron":      (0.10, 0.11, 0.12, 1),
+    "iron_lt":   (0.22, 0.24, 0.26, 1),
+    "gold":      (0.62, 0.40, 0.09, 1),
+    "red":       (0.36, 0.05, 0.04, 1),
+    "red_lt":    (0.52, 0.09, 0.06, 1),
+    "teal":      (0.03, 0.24, 0.24, 1),
+    "teal_lt":   (0.06, 0.35, 0.34, 1),
+    "blue":      (0.06, 0.14, 0.28, 1),
+    "green":     (0.12, 0.22, 0.07, 1),
+    "green_lt":  (0.22, 0.34, 0.10, 1),
+    "wheat":     (0.52, 0.38, 0.10, 1),
+    "water":     (0.03, 0.18, 0.24, 1),
+    "black":     (0.005, 0.005, 0.005, 1),
+    "white":     (0.72, 0.68, 0.60, 1),
+    "skin":      (0.45, 0.28, 0.17, 1),
+    "skin_dk":   (0.28, 0.16, 0.10, 1),
+    "cloth":     (0.58, 0.52, 0.40, 1),
+    "purple":    (0.18, 0.05, 0.20, 1),
+    "orange":    (0.58, 0.20, 0.04, 1),
+    "fire":      (1.0, 0.22, 0.015, 1),
+    "fire_hot":  (1.0, 0.58, 0.10, 1),
+    "smoke":     (0.09, 0.09, 0.085, 1),
 }
 
 _MATS = {}
@@ -84,6 +84,11 @@ def mat(name, color=None, rough=0.82, metal=0.0, emit=None, emit_strength=0.0,
     bsdf.inputs["Base Color"].default_value = c
     bsdf.inputs["Roughness"].default_value = rough
     bsdf.inputs["Metallic"].default_value = metal
+    if name == "water":
+        bsdf.inputs["Roughness"].default_value = 0.08
+        bsdf.inputs["Metallic"].default_value = 0.25
+        bsdf.inputs["Emission Color"].default_value = (0.02, 0.10, 0.12, 1)
+        bsdf.inputs["Emission Strength"].default_value = 0.25
     if emit is not None:
         bsdf.inputs["Emission Color"].default_value = emit
         bsdf.inputs["Emission Strength"].default_value = emit_strength
@@ -341,7 +346,7 @@ def setup_render(scene, width, height, samples=24):
     scene.render.use_motion_blur = True
     scene.render.motion_blur_shutter = 0.35
     scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = 0.45
+    scene.view_settings.exposure = -0.25
     scene.render.resolution_percentage = 100
     scene.render.threads_mode = "AUTO"
     scene.cycles.use_auto_tile = False
@@ -363,7 +368,7 @@ def setup_world():
     sky.air_density = 1.6
     sky.dust_density = 3.2
     sky.ozone_density = 1.0
-    bg.inputs["Strength"].default_value = 0.30
+    bg.inputs["Strength"].default_value = 0.22
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
     return sky, bg
