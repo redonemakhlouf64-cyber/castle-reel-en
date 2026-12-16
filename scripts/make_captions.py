@@ -79,8 +79,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 events = []
 for ln in config.LINES:
-    if ln["id"] == 27:
-        continue  # replaced by the full-screen title question
+    if ln["id"] in (27, 29):
+        continue  # 27 is replaced by the full-screen question; 29 by the end tag
     cap = ln["caption"].replace("\n", r"\N")
     body = r"{\fad(160,200)}" + hl(cap)
     style = "Caption" if max(len(x) for x in ln["caption"].split("\n")) <= 34 else "CaptionSmall"
@@ -96,15 +96,15 @@ events.append(
     r"{\an5\pos(540,760)\fad(380,300)\fscx112\fscy112\t(0,700,\fscx100\fscy100)}WHAT'S\NYOUR PLAN?")
 events.append(
     "Dialogue: 2,0:00:94.25,0:00:96.55,Kicker,,0,0,0,,"
-    r"{\an5\pos(540,1030)\fad(500,300)\fsp4}IF YOU WERE THE ENEMY")
+    r"{\an5\pos(540,975)\fad(500,300)\fsp4}IF YOU WERE THE ENEMY")
 # end tag
 events.append(
-    "Dialogue: 1,0:00:96.72,0:00:98.85,CaptionSmall,,0,0,0,,"
+    "Dialogue: 1,0:00:97.84,0:00:98.98,CaptionSmall,,0,0,0,,"
     r"{\an5\pos(540,1620)\fad(250,250)\fsp2}AND DON'T FORGET... {\c&H3FD0FF&}WOOD BURNS.")
 # thin gold rule under title
 events.append(
     "Dialogue: 1,0:00:94.15,0:00:96.45,Kicker,,0,0,0,,"
-    r"{\an5\pos(540,860)\fad(500,300)\p1}m 0 0 l 150 0 150 4 0 4{\p0}")
+    r"{\an5\pos(540,930)\fad(500,300)\p1}m 0 0 l 150 0 150 4 0 4{\p0}")
 
 (OUT / "en.ass").write_text(HEADER + "\n".join(events) + "\n", encoding="utf-8")
 

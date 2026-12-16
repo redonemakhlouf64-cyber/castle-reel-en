@@ -348,8 +348,8 @@ def setup_render(scene, width, height, samples=24):
     scene.render.use_file_extension = True
     scene.render.use_motion_blur = True
     scene.render.motion_blur_shutter = 0.35
-    scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = -0.40
+    scene.view_settings.look = "AgX - Punchy"
+    scene.view_settings.exposure = -0.55
     scene.render.resolution_percentage = 100
     scene.render.threads_mode = "AUTO"
     scene.cycles.use_auto_tile = False
@@ -368,9 +368,9 @@ def setup_world():
     sky.sun_disc = False
     sky.sun_size = 1.0
     sky.altitude = 120.0
-    sky.air_density = 1.6
-    sky.dust_density = 3.2
-    sky.ozone_density = 1.0
+    sky.air_density = 1.3
+    sky.dust_density = 1.8
+    sky.ozone_density = 1.2
     bg.inputs["Strength"].default_value = 0.22
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])

@@ -524,7 +524,7 @@ def build_village():
         # roof clutter
         box(f"vhouse_crate_{i}", (w * .3, d * .25, 3.65), (.7, .7, .7), "wood", "Village", parent=e, local=True)
     # market stalls
-    for i, (x, y, c) in enumerate([(3, -5, "teal"), (7, -3, "red"), (-5, -4, "wheat")]):
+    for i, (x, y, c) in enumerate([(17, -12, "teal"), (21, -15, "red"), (-18, -11, "wheat")]):
         e = empty(f"stall_{i}", (x, y, 0), "Village")
         for sx in (-1.3, 1.3):
             for sy in (-1, 1):
@@ -548,7 +548,7 @@ def build_village():
 
 def build_well():
     # stone ring, dark shaft, water at the bottom (water appears at T_WELL)
-    e = empty("well", (-5, 3, 0), "Village")
+    e = empty("well", (7.8, -4.0, 0), "Village")
     for i in range(12):
         a = i / 12 * math.tau
         box(f"well_stone_{i}", (math.cos(a) * 1.15, math.sin(a) * 1.15, .4),
@@ -571,7 +571,7 @@ def build_well():
 
 
 def build_granary():
-    e = empty("granary", (7, 7, 0), "Village")
+    e = empty("granary", (-8.0, -5.2, 0), "Village")
     box("granary_body", (0, 0, 1.8), (5.5, 4.5, 3.6), "sand_light", "Village", parent=e, local=True)
     box("granary_roof", (0, 0, 3.75), (6.2, 5.2, .35), "wood_dk", "Village", parent=e, local=True)
     box("granary_door", (0, -2.28, 1.2), (1.6, .12, 2.4), "wood", "Village", parent=e, local=True)
@@ -836,6 +836,9 @@ def build_ladders():
         e.keyframe_insert("scale", frame=F(17.4))
         e.scale = (1, 1, 1)
         e.keyframe_insert("scale", frame=F(18.2))
+        e.keyframe_insert("scale", frame=F(20.8))
+        e.scale = (.001, .001, .001)
+        e.keyframe_insert("scale", frame=F(21.35))
         ladders.append(e)
     return ladders
 
@@ -941,8 +944,8 @@ def build_lights():
     sun = V.sun("Sun", energy=4.5, angle=.03, color=(1.0, .86, .68))
     sun.rotation_euler = (math.radians(56), 0, math.radians(25))
     # fill / bounce
-    V.area("Fill", (18, -22, 18), energy=250, size=28, color=(.68, .80, 1.0), target=(0, 0, 4))
-    V.area("Rim", (-24, -30, 14), energy=150, size=18, color=(1.0, .72, .42), target=(0, 0, 3))
+    V.area("Fill", (18, -22, 18), energy=165, size=28, color=(.66, .78, 1.0), target=(0, 0, 4))
+    V.area("Rim", (-24, -30, 14), energy=120, size=18, color=(1.0, .70, .40), target=(0, 0, 3))
     # fire lights (south side of the palisade gets extra warmth)
     for i, (x, y, z) in enumerate([(-7, -8, 3.2), (0, -10, 3.8), (7, -8, 3.2), (-7, 8, 2.5), (7, 8, 2.5)]):
         V.point(f"fire_light_{i}", (x, y, z), energy=300, radius=1.6 if i < 3 else 1.2,
@@ -950,7 +953,7 @@ def build_lights():
     for i in range(3):
         V.point(f"camp_light_{i}", (-20 + i * 20, -42, 2.0), energy=450, radius=1.4, color=(1.0, .44, .16))
     # soft warm kicker for the builder hero beat
-    V.area("HeroKey", (-5, -5, 19.5), energy=170, size=5, color=(1.0, .78, .55), target=(0, 9.5, 16.9))
+    V.area("HeroKey", (-4.5, -4.2, 18.8), energy=1100, size=4.0, color=(1.0, .76, .52), target=(0, 9.5, 16.8))
     # torch just inside the gatehouse for the gate-break POV
     gate_torch = V.point("gate_torch", (0.6, -7.2, 4.4), energy=0, radius=.6, color=(1.0, .52, .22))
     return {"sun": sun, "gate_torch": gate_torch}
@@ -968,8 +971,10 @@ def stage_village():
         for ob in list(coll.objects):
             if ob.type != "EMPTY" or ob.parent is not None:
                 continue
+            if ob.name == "starter_house":
+                continue
             if ob.name == "well":
-                t_show = T_WELL - .15
+                t_show = T_WELL - 3.7
             elif ob.name == "granary":
                 t_show = T_GRANARY - .35
             elif ob.name.startswith("stall_"):
@@ -997,6 +1002,22 @@ def stage_village():
             ob.keyframe_insert("scale", frame=F(t_show + .4))
 
 
+def stage_camp():
+    """Enemy camp and siege park stay hidden until the raider reveal."""
+    coll = bpy.data.collections.get("Camp")
+    if not coll:
+        return
+    for ob in list(coll.objects):
+        if ob.parent is not None:
+            continue
+        final = tuple(ob.scale)
+        ob.scale = (.001, .001, .001)
+        ob.keyframe_insert("scale", frame=F(0))
+        ob.keyframe_insert("scale", frame=F(38.15))
+        ob.scale = final
+        ob.keyframe_insert("scale", frame=F(38.45))
+
+
 def build_world():
     sc = bpy.context.scene
     sc.frame_set(1)
@@ -1010,6 +1031,7 @@ def build_world():
     stage_village()
     build_farms()
     build_camp()
+    stage_camp()
     st = build_siege_tower()
     ram, ram_log = build_ram()
     build_catapult()
