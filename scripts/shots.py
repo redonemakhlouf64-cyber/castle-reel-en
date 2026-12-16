@@ -230,15 +230,16 @@ def animate_environment(world):
     cuts = [(0.0, -.55), (10.5, -.15), (14.0, -.55), (49.5, -.50), (53.0, -.12),
             (56.5, .12), (60.0, 1.75), (67.5, 1.85), (71.5, -.05), (75.0, -.55),
             (82.0, -.55), (86.0, -.55), (90.0, -.45), (93.5, -.15), (96.5, .20)]
+    scene = bpy.context.scene
     prev = cuts[0][1]
     for t, val in cuts:
         if t > 0:
-            sc.view_settings.exposure = prev
-            sc.keyframe_insert("view_settings.exposure", frame=F(t) - 1)
-        sc.view_settings.exposure = val
-        sc.keyframe_insert("view_settings.exposure", frame=F(t))
+            scene.view_settings.exposure = prev
+            scene.keyframe_insert("view_settings.exposure", frame=F(t) - 1)
+        scene.view_settings.exposure = val
+        scene.keyframe_insert("view_settings.exposure", frame=F(t))
         prev = val
-    for fc in sc.animation_data.action.fcurves:
+    for fc in scene.animation_data.action.fcurves:
         if fc.data_path == "view_settings.exposure":
             for kp in fc.keyframe_points:
                 kp.interpolation = "LINEAR"
