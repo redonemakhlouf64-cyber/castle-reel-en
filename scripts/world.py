@@ -243,7 +243,7 @@ def round_tower(name, x, y, radius, height, build_start, build_end, coll="Castle
         cylinder(f"{name}_band_{k}", (0, 0, k * 2.0), radius=radius * 1.012, depth=0.12,
                  verts=16, material="stone_dk", coll=coll, parent=e, local=True)
     # top ring + merlons
-    top = cylinder(name + "_top", (0, 0, height - .25), radius=radius + .18, depth=.5,
+    top = cylinder(name + "_top", (0, 0, height + .05), radius=radius + .18, depth=.5,
                    verts=16, material="stone_lt", coll=coll, parent=e, local=True)
     for k in range(8):
         a = k / 8 * math.tau
@@ -358,8 +358,8 @@ def build_keep():
         box(f"banner_{sx}", (sx * 5.3, -3.0, 10.0), (2.0, .12, 5.0), "red", "Castle", parent=e, local=True)
         box(f"banner_gold_{sx}", (sx * 5.3, -3.08, 10.9), (.5, .12, .5), "gold", "Castle", parent=e, local=True)
     # roof flag
-    box("flag_pole", (0, 8, 21.0), (.12, .12, 8), "wood_dk", "Castle", parent=e, local=True)
-    box("flag", (1.2, 8, 24.0), (2.4, .06, 1.5), "red_lt", "Castle", parent=e, local=True)
+    box("flag_pole", (-5.2, 8.0, 21.0), (.12, .12, 8), "wood_dk", "Castle", parent=e, local=True)
+    box("flag", (-4.0, 8.0, 24.0), (2.4, .06, 1.5), "red_lt", "Castle", parent=e, local=True)
     return e
 
 
@@ -861,16 +861,19 @@ def build_fire_effects():
         arrows.append(ob)
     # flame clusters on the palisade
     flames = []
-    for i in range(20):
-        x = rnd.uniform(-8.5, 8.5)
-        y = rnd.choice([-9.0, 9.0]) if i % 3 else rnd.uniform(-9, 9)
-        z = rnd.uniform(0.8, 3.2)
-        ob = ico(f"flame_{i}", (x, y, z), radius=rnd.uniform(.4, .9), subdiv=1,
-                 material="fire", coll="FX", scale=(.7, .7, 1.6))
+    for i in range(34):
+        if i < 20:
+            x = rnd.uniform(-8.2, 8.2); y = -9.0 + rnd.uniform(-.35, .35)
+            z = rnd.uniform(.7, 3.6)
+        else:
+            x = rnd.uniform(-8.5, 8.5); y = 9.0
+            z = rnd.uniform(.8, 3.2)
+        ob = ico(f"flame_{i}", (x, y, z), radius=rnd.uniform(.55, 1.15), subdiv=1,
+                 material="fire" if i % 3 else "fire_hot", coll="FX", scale=(.8, .8, 1.9))
         ob.scale = (.001, .001, .001)
         ob.keyframe_insert("scale", frame=F(0))
         ob.keyframe_insert("scale", frame=F(10.4))
-        ob.scale = (.7, .7, 1.6)
+        ob.scale = (.8, .8, 1.9)
         ob.keyframe_insert("scale", frame=F(10.7 + i * .03))
         ob.scale = (.001, .001, .001)
         ob.keyframe_insert("scale", frame=F(14.0))
@@ -938,20 +941,60 @@ def build_lights():
     sun = V.sun("Sun", energy=4.5, angle=.03, color=(1.0, .86, .68))
     sun.rotation_euler = (math.radians(56), 0, math.radians(25))
     # fill / bounce
-    V.area("Fill", (18, -22, 18), energy=520, size=28, color=(.72, .83, 1.0), target=(0, 0, 4))
-    V.area("Rim", (-24, -30, 14), energy=320, size=18, color=(1.0, .72, .42), target=(0, 0, 3))
-    # fire lights
-    for i, (x, y) in enumerate([(-7, 7), (0, 8), (7, 7), (-7, -8), (7, -8)]):
-        V.point(f"fire_light_{i}", (x, y, 2.2), energy=300, radius=1.2, color=(1.0, .38, .12))
+    V.area("Fill", (18, -22, 18), energy=250, size=28, color=(.68, .80, 1.0), target=(0, 0, 4))
+    V.area("Rim", (-24, -30, 14), energy=150, size=18, color=(1.0, .72, .42), target=(0, 0, 3))
+    # fire lights (south side of the palisade gets extra warmth)
+    for i, (x, y, z) in enumerate([(-7, -8, 3.2), (0, -10, 3.8), (7, -8, 3.2), (-7, 8, 2.5), (7, 8, 2.5)]):
+        V.point(f"fire_light_{i}", (x, y, z), energy=300, radius=1.6 if i < 3 else 1.2,
+                color=(1.0, .40, .13))
     for i in range(3):
-        V.point(f"camp_light_{i}", (-20 + i * 20, -42, 1.5), energy=220, radius=1.0, color=(1.0, .42, .15))
-    return {"sun": sun}
+        V.point(f"camp_light_{i}", (-20 + i * 20, -42, 2.0), energy=450, radius=1.4, color=(1.0, .44, .16))
+    # soft warm kicker for the builder hero beat
+    V.area("HeroKey", (-5, -5, 19.5), energy=170, size=5, color=(1.0, .78, .55), target=(0, 9.5, 16.9))
+    # torch just inside the gatehouse for the gate-break POV
+    gate_torch = V.point("gate_torch", (0.6, -7.2, 4.4), energy=0, radius=.6, color=(1.0, .52, .22))
+    return {"sun": sun, "gate_torch": gate_torch}
 
 
 def build_sky():
     sky, bg = V.setup_world()
-    V.add_sky_clouds()
     return sky, bg
+
+
+def stage_village():
+    """Hide village growth until the appropriate era (lone fort -> town)."""
+    coll = bpy.data.collections.get("Village")
+    if coll:
+        for ob in list(coll.objects):
+            if ob.type != "EMPTY" or ob.parent is not None:
+                continue
+            if ob.name == "well":
+                t_show = T_WELL - .15
+            elif ob.name == "granary":
+                t_show = T_GRANARY - .35
+            elif ob.name.startswith("stall_"):
+                t_show = T_STONE + 1.1 + int(ob.name.split("_")[-1]) * .18
+            elif ob.name.startswith("village_house_"):
+                t_show = T_STONE + .35 + int(ob.name.split("_")[-1]) * .22
+            else:
+                t_show = T_STONE + .6
+            ob.scale = (.001, .001, .001)
+            ob.keyframe_insert("scale", frame=F(0))
+            ob.keyframe_insert("scale", frame=F(t_show))
+            ob.scale = (1, 1, 1)
+            ob.keyframe_insert("scale", frame=F(t_show + .45))
+    props = bpy.data.collections.get("Props")
+    if props:
+        for ob in list(props.objects):
+            if ob.parent is not None:
+                continue
+            final = tuple(ob.scale)
+            ob.scale = (.001, .001, .001)
+            ob.keyframe_insert("scale", frame=F(0))
+            t_show = T_STONE + 1.0 if not ob.name.startswith("barrel") else T_STONE + 1.5
+            ob.keyframe_insert("scale", frame=F(t_show))
+            ob.scale = final
+            ob.keyframe_insert("scale", frame=F(t_show + .4))
 
 
 def build_world():
@@ -964,6 +1007,7 @@ def build_world():
     build_castle()
     g, p, d = build_gate()
     build_village()
+    stage_village()
     build_farms()
     build_camp()
     st = build_siege_tower()
