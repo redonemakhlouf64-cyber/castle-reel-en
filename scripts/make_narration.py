@@ -77,44 +77,64 @@ async def main():
         return
     timing = []
     mix = np.zeros(TOTAL, dtype=np.float32)
+    pending_fail = None
     for line in config.LINES:
         i = line["id"]; text = line["text"]
         slot = line["end"] - line["start"] - 0.06
-        rate_pct = -3
         mp3 = LINES_DIR / f"line_{i:02d}.mp3"
         wav = LINES_DIR / f"line_{i:02d}.wav"
-        last_err = None
-        for attempt in range(5):
-            rate = f"{rate_pct:+d}%"
-            try:
-                await synth(text, voice, rate, PITCH, mp3)
-            except Exception as e:  # noqa: BLE001
-                last_err = e
-                await asyncio.sleep(2 + attempt * 2)
-                continue
-            d = duration(mp3)
-            if d <= slot * 0.97 or rate_pct >= 38:
-                break
-            # estimate a faster rate and retry
-            need = d / (slot * 0.95)
-            rate_pct = min(38, rate_pct + max(4, int((need - 1.0) * 100) + 2))
+        meta = LINES_DIR / f"line_{i:02d}.json"
+        if wav.exists() and meta.exists():
+            info = json.loads(meta.read_text())
+            x = trim_silence(decode(wav))
+            print(f"[vo] {i:02d} cached {info['raw_seconds']:.2f}s -> {text[:50]}", flush=True)
         else:
-            raise RuntimeError(f"TTS failed for line {i}: {last_err}")
-        d = duration(mp3)
-        tempo = 1.0
-        if d > slot:
-            tempo = min(1.25, d / slot)
-        r = run(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-af",
-                 f"atempo={tempo:.4f},highpass=f=75,lowpass=f=10500,"
-                 "equalizer=f=220:t=q:w=1:g=1.5,acompressor=threshold=-18dB:ratio=2.4:attack=12:release=140:makeup=2",
-                 "-ar", str(SR), "-ac", "1", "-c:a", "pcm_s16le", str(wav)])
-        if r.returncode != 0:
-            raise RuntimeError(r.stderr[-300:])
-        x = trim_silence(decode(wav))
+            rate_pct = -3
+            last_err = None
+            ok = False
+            for attempt in range(4):
+                # fit pass: re-synthesize with a faster rate if too long
+                for fit_try in range(3):
+                    rate = f"{rate_pct:+d}%"
+                    try:
+                        await synth(text, voice, rate, PITCH, mp3)
+                        d = duration(mp3)
+                        if d > 0.25 and mp3.stat().st_size > 1200:
+                            ok = True
+                            break
+                    except Exception as e:  # noqa: BLE001
+                        last_err = e
+                    await asyncio.sleep(3 + attempt * 4)
+                if not ok:
+                    await asyncio.sleep(5 + attempt * 6)
+                    continue
+                if d <= slot * 0.97 or rate_pct >= 38:
+                    break
+                need = d / (slot * 0.95)
+                rate_pct = min(38, rate_pct + max(4, int((need - 1.0) * 100) + 2))
+            if not ok:
+                pending_fail = f"TTS failed for line {i}: {last_err}"
+                break
+            d = duration(mp3)
+            tempo = 1.0
+            if d > slot:
+                tempo = min(1.25, d / slot)
+            r = run(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-af",
+                     f"atempo={tempo:.4f},highpass=f=75,lowpass=f=10500,"
+                     "equalizer=f=220:t=q:w=1:g=1.5,acompressor=threshold=-18dB:ratio=2.4:attack=12:release=140:makeup=2",
+                     "-ar", str(SR), "-ac", "1", "-c:a", "pcm_s16le", str(wav)])
+            if r.returncode != 0:
+                raise RuntimeError(r.stderr[-300:])
+            x = trim_silence(decode(wav))
+            info = {"id": i, "rate": f"{rate_pct:+d}%", "tempo": round(tempo, 3),
+                    "raw_seconds": round(d, 3), "voice": voice}
+            meta.write_text(json.dumps(info, indent=1))
+            print(f"[vo] {i:02d} raw={d:.2f}s fit={len(x)/SR:.2f}s slot={slot:.2f}s "
+                  f"rate={rate_pct:+d}% tempo={tempo:.2f} -> {text[:55]}", flush=True)
+            await asyncio.sleep(1.5)
         start = int(round(line["start"] * SR))
         end = min(TOTAL, start + len(x))
         seg = x[: end - start].copy()
-        # gentle fades
         f = min(len(seg) // 8, int(0.012 * SR))
         if f > 1:
             seg[:f] *= np.linspace(0, 1, f, dtype=np.float32)
@@ -123,11 +143,13 @@ async def main():
         timing.append({"id": i, "text": text, "start": line["start"],
                        "end": round(line["start"] + len(seg) / SR, 3),
                        "slot": [line["start"], line["end"]],
-                       "fit": round(len(seg) / SR, 3), "rate": f"{rate_pct:+d}%",
-                       "tempo": round(tempo, 3), "raw_seconds": round(d, 3),
-                       "voice": voice})
-        print(f"[vo] {i:02d} raw={d:.2f}s fit={len(seg)/SR:.2f}s slot={slot:.2f}s "
-              f"rate={rate_pct:+d}% tempo={tempo:.2f} -> {text[:55]}", flush=True)
+                       "fit": round(len(seg) / SR, 3), "rate": info["rate"],
+                       "tempo": info["tempo"], "raw_seconds": info["raw_seconds"],
+                       "voice": info.get("voice", voice)})
+    if pending_fail:
+        # persist whatever is finished so the next CI attempt resumes instantly
+        (OUT / "progress.json").write_text(json.dumps({"done": len(timing), "error": pending_fail}, indent=1))
+        raise RuntimeError(pending_fail)
     peak = float(np.max(np.abs(mix))) or 1.0
     mix = mix / peak * 0.89
     pcm = (mix * 32767.0).astype("<i2")
@@ -135,6 +157,7 @@ async def main():
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
     config.save_json(OUT / "vo_timing.json", {"voice": voice, "pitch": PITCH,
                                               "sample_rate": SR, "lines": timing})
+    (OUT / "progress.json").write_text(json.dumps({"done": len(timing), "error": None}, indent=1))
     print(f"[vo] wrote {OUT / 'vo.wav'} ({len(mix)/SR:.2f}s), {len(timing)} lines")
 
 

@@ -11,24 +11,52 @@ permissions:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install edge-tts numpy
-      - run: python scripts/make_narration.py
-      - name: Publish voice-over to repo
+      - name: Generate voice-over (attempt 1)
+        id: g1
+        continue-on-error: true
+        run: python scripts/make_narration.py
+      - name: Publish progress 1
+        if: always()
         run: |
           git config user.name "redonemakhlouf64-cyber"
           git config user.email "redonemakhlouf64-cyber@users.noreply.github.com"
-          git add narration/vo.wav narration/vo_timing.json narration/lines
-          git commit -m "Update English voice-over [skip ci]" || true
+          git add narration/lines narration/progress.json 2>/dev/null || true
+          git commit -m "Voice-over progress [skip ci]" || true
           git pull --rebase origin main || true
           git push || true
+      - name: Generate voice-over (attempt 2)
+        id: g2
+        if: steps.g1.outcome == 'failure'
+        continue-on-error: true
+        run: python scripts/make_narration.py
+      - name: Publish progress 2
+        if: always()
+        run: |
+          git add narration/lines narration/progress.json 2>/dev/null || true
+          git commit -m "Voice-over progress [skip ci]" || true
+          git pull --rebase origin main || true
+          git push || true
+      - name: Generate voice-over (attempt 3, final)
+        if: steps.g1.outcome == 'failure'
+        run: python scripts/make_narration.py
+      - name: Publish final voice-over
+        run: |
+          git add narration/vo.wav narration/vo_timing.json narration/lines narration/progress.json
+          git commit -m "Update English voice-over [skip ci]" || true
+          git pull --rebase origin main || true
+          git push
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: narration
           path: narration/
