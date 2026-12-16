@@ -173,7 +173,7 @@ def cylinder(name, loc, radius=1.0, depth=1.0, verts=12, material="stone",
 
 
 def ico(name, loc, radius=1.0, subdiv=1, material="rock", coll="Static", scale=(1, 1, 1),
-        parent=None):
+        parent=None, local=False):
     me = bpy.data.meshes.new(name + "_mesh")
     import bmesh
     bm = bmesh.new()
@@ -187,7 +187,10 @@ def ico(name, loc, radius=1.0, subdiv=1, material="rock", coll="Static", scale=(
     _link(ob, coll)
     if parent:
         ob.parent = parent
-        ob.matrix_parent_inverse = parent.matrix_world.inverted()
+        if local:
+            ob.matrix_parent_inverse.identity()
+        else:
+            ob.matrix_parent_inverse = parent.matrix_world.inverted()
     return ob
 
 
