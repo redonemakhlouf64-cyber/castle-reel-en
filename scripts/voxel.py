@@ -360,9 +360,9 @@ def setup_world():
     sky.sun_disc = False
     sky.sun_size = 1.0
     sky.altitude = 120.0
-    sky.air = 1.6
+    sky.air_density = 1.6
     sky.dust_density = 3.2
-    sky.ozone = 1.0
+    sky.ozone_density = 1.0
     bg.inputs["Strength"].default_value = 0.30
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
