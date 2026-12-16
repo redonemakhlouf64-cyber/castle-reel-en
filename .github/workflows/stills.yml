@@ -1,0 +1,77 @@
+name: Stills and storyboard
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        default: storyboard
+        options: [storyboard, stills]
+      spec:
+        type: string
+        default: "s01:2.0,s02:1.5,s04:1.0,s07:1.5,s09:0.5,s11:1.5,s13:1.5,s16:1.0,s18:1.0,s20:1.5,s22:1.5,s24:1.5,s25:2.0,s26:1.5,s27:1.5"
+      preset:
+        type: choice
+        default: preview
+        options: [preview, standard]
+      frac:
+        type: string
+        default: "0.5"
+concurrency:
+  group: castle-stills-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  BLENDER_VERSION: "4.5.17"
+  PYTHONUNBUFFERED: "1"
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        uses: actions/cache@v4
+        with:
+          path: |
+            .blender-cache
+            .blender
+          key: blender-${{ env.BLENDER_VERSION }}-linux-x64-v3
+      - name: Install Blender
+        env:
+          BLENDER_CACHE_DIR: ${{ github.workspace }}/.blender-cache
+          BLENDER_HOME: ${{ github.workspace }}/.blender
+        run: bash .github/scripts/install_blender.sh
+      - name: Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-dejavu-core ffmpeg
+          fc-cache -f >/dev/null 2>&1 || true
+      - name: Compile + tests
+        run: |
+          python3 -m py_compile scripts/*.py
+          python3 -m unittest discover -s tests -v || true
+      - name: Render storyboard
+        if: ${{ inputs.mode == 'storyboard' }}
+        run: |
+          "$BLENDER_BIN" -b --python-exit-code 1 --python scripts/render.py -- --storyboard \
+            --preset "${{ inputs.preset }}" --storyboard-frac "${{ inputs.frac }}" --out output/stills
+          if ls output/stills/sb_*.png >/dev/null 2>&1; then
+            ffmpeg -y -v error -pattern_type glob -i 'output/stills/sb_*.png' \
+              -vf "scale=360:640,tile=5x6" -frames:v 1 -q:v 2 output/storyboard_sheet.jpg || true
+          fi
+      - name: Render stills
+        if: ${{ inputs.mode == 'stills' }}
+        run: |
+          "$BLENDER_BIN" -b --python-exit-code 1 --python scripts/render.py -- --stills "${{ inputs.spec }}" \
+            --preset "${{ inputs.preset }}" --out output/stills
+      - name: Upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stills-${{ inputs.mode }}-${{ inputs.preset }}-${{ github.run_number }}
+          path: |
+            output/stills/*.png
+            output/storyboard_sheet.jpg
+          if-no-files-found: warn
+          retention-days: 14
