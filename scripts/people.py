@@ -142,7 +142,7 @@ def make_person(name, x, y, z, rot=0.0, role="villager", seed=0, scale=1.0):
         for k in range(3):
             p["parts"].append(box(f"{name}_bow_{k}", (.05, .22, 1.25 + k * .13),
                                   (.05, .05, .22), "wood", "People", parent=root, local=True,
-                                  rot_=(0, D(-18 if k == 0 else (18 if k == 2 else 0)), 0)))
+                                  rot=(0, D(-18 if k == 0 else (18 if k == 2 else 0)), 0)))
     elif role == "builder":
         p["parts"].append(box(f"{name}_tool", (.0, -.04, -.80), (.06, .06, .85), "wood",
                               "People", parent=arm_r, local=True))
