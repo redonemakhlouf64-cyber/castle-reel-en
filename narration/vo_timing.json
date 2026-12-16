@@ -1,0 +1,442 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "pitch": "-3Hz",
+  "sample_rate": 48000,
+  "lines": [
+    {
+      "id": 1,
+      "text": "If you built a wooden wall around your house, on top of a mountain...",
+      "start": 0.2,
+      "end": 2.749,
+      "slot": [
+        0.2,
+        3.8
+      ],
+      "fit": 2.549,
+      "rate": "+14%",
+      "tempo": 1.0,
+      "raw_seconds": 3.312,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 2,
+      "text": "Congratulations. You just built your first castle.",
+      "start": 4.1,
+      "end": 6.619,
+      "slot": [
+        4.1,
+        7.2
+      ],
+      "fit": 2.519,
+      "rate": "+27%",
+      "tempo": 1.0,
+      "raw_seconds": 2.856,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 3,
+      "text": "It looks like a sheep pen. But it's a castle.",
+      "start": 7.6,
+      "end": 9.625,
+      "slot": [
+        7.6,
+        10.2
+      ],
+      "fit": 2.025,
+      "rate": "+25%",
+      "tempo": 1.0,
+      "raw_seconds": 2.376,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 4,
+      "text": "The enemy didn't like it. Fire arrows. In minutes, your wall is charcoal.",
+      "start": 10.6,
+      "end": 13.532,
+      "slot": [
+        10.6,
+        13.8
+      ],
+      "fit": 2.932,
+      "rate": "+38%",
+      "tempo": 1.192,
+      "raw_seconds": 3.744,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 5,
+      "text": "So you swear off wood. You rebuild in stone.",
+      "start": 14.1,
+      "end": 16.537,
+      "slot": [
+        14.1,
+        17.2
+      ],
+      "fit": 2.437,
+      "rate": "+4%",
+      "tempo": 1.0,
+      "raw_seconds": 2.832,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 6,
+      "text": "The enemy gets smart. Long ladders, straight up the wall.",
+      "start": 17.6,
+      "end": 20.136,
+      "slot": [
+        17.6,
+        20.7
+      ],
+      "fit": 2.536,
+      "rate": "+36%",
+      "tempo": 1.0,
+      "raw_seconds": 2.856,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 7,
+      "text": "So you carve stone teeth along the top. Hide. Rise. Throw. Drop.",
+      "start": 21.1,
+      "end": 24.317,
+      "slot": [
+        21.1,
+        24.3
+      ],
+      "fit": 3.217,
+      "rate": "+38%",
+      "tempo": 1.25,
+      "raw_seconds": 4.272,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 8,
+      "text": "But then they do something you didn't expect. They dig.",
+      "start": 24.7,
+      "end": 27.165,
+      "slot": [
+        24.7,
+        27.8
+      ],
+      "fit": 2.465,
+      "rate": "+16%",
+      "tempo": 1.0,
+      "raw_seconds": 2.832,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 9,
+      "text": "Under the wall. Until it falls.",
+      "start": 28.1,
+      "end": 30.177,
+      "slot": [
+        28.1,
+        31.2
+      ],
+      "fit": 2.077,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 2.544,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 10,
+      "text": "So you cut a deep moat, and fill it with water.",
+      "start": 31.6,
+      "end": 34.106,
+      "slot": [
+        31.6,
+        34.8
+      ],
+      "fit": 2.506,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 2.976,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 11,
+      "text": "Let them dig now.",
+      "start": 35.1,
+      "end": 36.045,
+      "slot": [
+        35.1,
+        38.2
+      ],
+      "fit": 0.945,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 1.872,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 12,
+      "text": "Then you see it coming from the horizon...",
+      "start": 38.6,
+      "end": 40.374,
+      "slot": [
+        38.6,
+        41.8
+      ],
+      "fit": 1.774,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 2.688,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 13,
+      "text": "A wooden siege tower. On wheels. Taller than your wall.",
+      "start": 42.1,
+      "end": 45.047,
+      "slot": [
+        42.1,
+        45.7
+      ],
+      "fit": 2.947,
+      "rate": "+22%",
+      "tempo": 1.0,
+      "raw_seconds": 3.288,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 14,
+      "text": "So you raise the wall, and round the corners into towers.",
+      "start": 46.1,
+      "end": 48.56,
+      "slot": [
+        46.1,
+        49.2
+      ],
+      "fit": 2.46,
+      "rate": "+10%",
+      "tempo": 1.0,
+      "raw_seconds": 2.832,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 15,
+      "text": "Because a sharp corner is the first thing to break.",
+      "start": 49.6,
+      "end": 52.085,
+      "slot": [
+        49.6,
+        52.8
+      ],
+      "fit": 2.485,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 2.952,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 16,
+      "text": "Then they bring a tree trunk. A battering ram. Boom. Boom.",
+      "start": 53.1,
+      "end": 55.89,
+      "slot": [
+        53.1,
+        56.2
+      ],
+      "fit": 2.79,
+      "rate": "+38%",
+      "tempo": 1.089,
+      "raw_seconds": 3.312,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 17,
+      "text": "Until the gate gives way.",
+      "start": 56.6,
+      "end": 57.895,
+      "slot": [
+        56.6,
+        59.7
+      ],
+      "fit": 1.295,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 1.872,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 18,
+      "text": "So you drop an iron portcullis, and raise a drawbridge on chains.",
+      "start": 60.1,
+      "end": 62.754,
+      "slot": [
+        60.1,
+        63.2
+      ],
+      "fit": 2.654,
+      "rate": "+38%",
+      "tempo": 1.0,
+      "raw_seconds": 2.952,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 19,
+      "text": "The enemy changes the game. No attack. Just a blockade.",
+      "start": 63.6,
+      "end": 66.586,
+      "slot": [
+        63.6,
+        67.2
+      ],
+      "fit": 2.986,
+      "rate": "+28%",
+      "tempo": 1.0,
+      "raw_seconds": 3.336,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 20,
+      "text": "Months pass. Food and water run low. So you dig a well inside the walls...",
+      "start": 67.6,
+      "end": 70.667,
+      "slot": [
+        67.6,
+        71.2
+      ],
+      "fit": 3.067,
+      "rate": "+38%",
+      "tempo": 1.119,
+      "raw_seconds": 3.96,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 21,
+      "text": "...and build granaries with enough wheat for a year.",
+      "start": 71.6,
+      "end": 73.946,
+      "slot": [
+        71.6,
+        74.8
+      ],
+      "fit": 2.346,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 2.832,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 22,
+      "text": "Wait as long as you like.",
+      "start": 75.1,
+      "end": 76.342,
+      "slot": [
+        75.1,
+        78.2
+      ],
+      "fit": 1.242,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 1.872,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 23,
+      "text": "His last card: a catapult, throwing rocks bigger than a car.",
+      "start": 78.6,
+      "end": 81.402,
+      "slot": [
+        78.6,
+        81.8
+      ],
+      "fit": 2.802,
+      "rate": "+38%",
+      "tempo": 1.0,
+      "raw_seconds": 3.12,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 24,
+      "text": "So you build a second wall, around the first.",
+      "start": 82.1,
+      "end": 84.754,
+      "slot": [
+        82.1,
+        85.8
+      ],
+      "fit": 2.654,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 3.12,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 25,
+      "text": "If one falls, the other still stands.",
+      "start": 86.1,
+      "end": 88.337,
+      "slot": [
+        86.1,
+        89.5
+      ],
+      "fit": 2.237,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 2.688,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 26,
+      "text": "Congratulations. Now you have a castle that cannot be broken.",
+      "start": 90.1,
+      "end": 92.711,
+      "slot": [
+        90.1,
+        93.2
+      ],
+      "fit": 2.611,
+      "rate": "+38%",
+      "tempo": 1.0,
+      "raw_seconds": 2.928,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 27,
+      "text": "But if you were the enemy... what's your plan?",
+      "start": 93.6,
+      "end": 95.624,
+      "slot": [
+        93.6,
+        96.3
+      ],
+      "fit": 2.024,
+      "rate": "-3%",
+      "tempo": 1.0,
+      "raw_seconds": 2.472,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 28,
+      "text": "Tell me in the comments.",
+      "start": 96.6,
+      "end": 97.347,
+      "slot": [
+        96.6,
+        97.8
+      ],
+      "fit": 0.747,
+      "rate": "+38%",
+      "tempo": 1.25,
+      "raw_seconds": 1.872,
+      "voice": "en-US-AndrewNeural"
+    },
+    {
+      "id": 29,
+      "text": "And don't forget... wood burns.",
+      "start": 97.9,
+      "end": 99.0,
+      "slot": [
+        97.9,
+        99.0
+      ],
+      "fit": 1.1,
+      "rate": "+38%",
+      "tempo": 1.25,
+      "raw_seconds": 1.872,
+      "voice": "en-US-AndrewNeural"
+    }
+  ]
+}
