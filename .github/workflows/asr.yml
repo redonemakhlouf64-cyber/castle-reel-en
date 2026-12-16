@@ -1,0 +1,25 @@
+name: Transcribe reference
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'asr/reference_16k.wav'
+      - 'scripts/asr.py'
+      - '.github/workflows/asr.yml'
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install --upgrade pip && pip install faster-whisper
+      - run: python scripts/asr.py asr/reference_16k.wav asr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcript
+          path: asr/transcript.*
+          if-no-files-found: error
