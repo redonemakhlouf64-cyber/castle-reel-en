@@ -1,0 +1,26 @@
+name: Debug build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/debug.py'
+      - '.github/workflows/debug.yml'
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .blender-cache
+            .blender
+          key: blender-4.5.17-linux-x64-v3
+      - name: Install Blender
+        env:
+          BLENDER_CACHE_DIR: ${{ github.workspace }}/.blender-cache
+          BLENDER_HOME: ${{ github.workspace }}/.blender
+        run: bash .github/scripts/install_blender.sh
+      - run: python3 -m py_compile scripts/*.py
+      - run: '"$BLENDER_BIN" -b --python-exit-code 1 --python scripts/debug.py'
