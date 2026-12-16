@@ -467,8 +467,11 @@ def procedural_grade(scene):
     glare.size = 7
     glare.mix = -0.82
     lens = nt.nodes.new("CompositorNodeLensdist")
-    lens.inputs["Distort"].default_value = 0.008
-    lens.inputs["Dispersion"].default_value = 0.006
+    for inp, val in zip(lens.inputs, (0.0, 0.008, 0.006)):
+        try:
+            inp.default_value = val
+        except Exception:
+            pass
     cb = nt.nodes.new("CompositorNodeColorBalance")
     cb.correction_method = "LIFT_GAMMA_GAIN"
     cb.lift = (0.98, 0.99, 1.02)
