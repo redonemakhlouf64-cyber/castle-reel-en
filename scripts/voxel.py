@@ -446,7 +446,7 @@ def key_camera(cam, frame, loc=None, target=None, lens=None, fstop=None):
 def add_sky_clouds(coll="Sky"):
     rnd = random.Random(7)
     for i in range(9):
-        x = rnd.uniform(-90, 90); y = rnd.uniform(40, 110); z = rnd.uniform(38, 62)
+        x = rnd.uniform(-110, 110); y = rnd.uniform(80, 170); z = rnd.uniform(72, 105)
         s = rnd.uniform(5, 13)
         for j in range(rnd.randint(2, 4)):
             ico(f"cloud_{i}_{j}", (x + rnd.uniform(-s, s), y + rnd.uniform(-s, s), z + rnd.uniform(-1, 1)),

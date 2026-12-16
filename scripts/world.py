@@ -417,7 +417,11 @@ def build_gate():
     box("gate_iron_1", (0, -.2, 1.4), (5.2, .15, .3), "iron", "Gate", parent=g, local=True)
     box("gate_iron_2", (0, -.2, 4.1), (5.2, .15, .3), "iron", "Gate", parent=g, local=True)
     # the gate splinters under the ram, then the portcullis takes over
+    g.scale = (.001, .001, .001)
     g.keyframe_insert("scale", frame=F(0))
+    g.keyframe_insert("scale", frame=F(T_STONE - .2))
+    g.scale = (1, 1, 1)
+    g.keyframe_insert("scale", frame=F(T_STONE))
     g.keyframe_insert("scale", frame=F(T_GATE + .3))
     g.rotation_euler = (0, 0, 0)
     g.keyframe_insert("rotation_euler", frame=F(T_GATE + .3))
@@ -443,8 +447,8 @@ def build_gate():
         sp.scale = (.001, .001, .001); sp.keyframe_insert("scale", frame=F(T_GATE + 3.2))
     # portcullis grid, starts hidden above, drops at T_PORTCULLIS
     p = empty("portcullis", (0, -11.65, 6.0), "Gate")
-    p.keyframe_insert("scale", frame=F(0))
     p.scale = (1, 1, .001)
+    p.keyframe_insert("scale", frame=F(0))
     p.keyframe_insert("scale", frame=F(T_PORTCULLIS - .2))
     p.scale = (1, 1, 1)
     p.keyframe_insert("scale", frame=F(T_PORTCULLIS + .1))
@@ -463,6 +467,11 @@ def build_gate():
     p.keyframe_insert("location", frame=F(T_PORTCULLIS + 1.4))
     # drawbridge, hinged at the north edge
     d = empty("drawbridge", (0, -13.7, 0.2), "Gate")
+    d.scale = (.001, .001, .001)
+    d.keyframe_insert("scale", frame=F(0))
+    d.keyframe_insert("scale", frame=F(T_MOAT - .2))
+    d.scale = (1, 1, 1)
+    d.keyframe_insert("scale", frame=F(T_MOAT))
     for i in range(7):
         box(f"bridge_plank_{i}", (0, -i * .55, 0), (5.0, .5, .25),
             "wood" if i % 2 else "wood_lt", "Gate", parent=d, local=True)

@@ -81,6 +81,9 @@ def _render_at(sc, cams, gf: int, path: Path):
     sc.frame_set(gf + 1)
     import shots
     sc.camera = shots.camera_for_frame(cams)
+    wall = bpy.data.objects.get("inner_wall_L00")
+    print(f"[state] requested_gf={gf} scene_frame={sc.frame_current} camera={sc.camera.name} "
+          f"wall_z={wall.scale.z if wall else 'n/a'}", flush=True)
     sc.render.filepath = str(path.resolve())
     t0 = time.time()
     bpy.ops.render.render(write_still=True)
