@@ -52,9 +52,9 @@ PAL = {
     "cloth":     (0.58, 0.52, 0.40, 1),
     "purple":    (0.18, 0.05, 0.20, 1),
     "orange":    (0.58, 0.20, 0.04, 1),
-    "fire":      (1.0, 0.22, 0.015, 1),
-    "fire_hot":  (1.0, 0.58, 0.10, 1),
-    "smoke":     (0.09, 0.09, 0.085, 1),
+    "fire":      (1.0, 0.20, 0.012, 1),
+    "fire_hot":  (1.0, 0.52, 0.08, 1),
+    "smoke":     (0.34, 0.33, 0.32, 1),
 }
 
 _MATS = {}
@@ -91,7 +91,7 @@ def mat(name, color=None, rough=0.82, metal=0.0, emit=None, emit_strength=0.0,
         bsdf.inputs["Emission Strength"].default_value = 0.25
     if name in ("fire", "fire_hot", "lava"):
         bsdf.inputs["Emission Color"].default_value = c
-        bsdf.inputs["Emission Strength"].default_value = 9.0 if name == "fire" else 13.0
+        bsdf.inputs["Emission Strength"].default_value = 3.0 if name == "fire" else 4.6
     if emit is not None:
         bsdf.inputs["Emission Color"].default_value = emit
         bsdf.inputs["Emission Strength"].default_value = emit_strength
@@ -463,7 +463,11 @@ def add_sky_clouds(coll="Sky"):
 
 
 def procedural_grade(scene):
-    """Light cinematic grade in the compositor: bloom, gentle contrast, vignette, grain."""
+    """Clean in-render grade: subtle highlight bloom + split-tone + S-curve.
+
+    Kept deliberately minimal: the earlier ellipse/blur vignette mixed a grey
+    lens-shaped artifact into the centre of every frame, so it is removed.
+    """
     scene.use_nodes = True
     nt = scene.node_tree
     nt.nodes.clear()
@@ -471,38 +475,20 @@ def procedural_grade(scene):
     glare = nt.nodes.new("CompositorNodeGlare")
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = 0.9
-    glare.size = 7
-    glare.mix = -0.82
-    lens = nt.nodes.new("CompositorNodeLensdist")
-    for inp, val in zip(lens.inputs, (0.0, 0.008, 0.006)):
-        try:
-            inp.default_value = val
-        except Exception:
-            pass
+    glare.threshold = 1.1
+    glare.size = 6
+    glare.mix = -0.92
     cb = nt.nodes.new("CompositorNodeColorBalance")
     cb.correction_method = "LIFT_GAMMA_GAIN"
-    cb.lift = (0.98, 0.99, 1.02)
+    cb.lift = (0.985, 0.995, 1.02)
     cb.gamma = (1.0, 1.0, 1.0)
     cb.gain = (1.04, 1.01, 0.96)
     curve = nt.nodes.new("CompositorNodeCurveRGB")
-    curve.mapping.curves[3].points[0].location = (0.0, 0.015)
+    curve.mapping.curves[3].points[0].location = (0.0, 0.012)
     curve.mapping.curves[3].points[1].location = (1.0, 0.985)
     curve.mapping.update()
     nt.links.new(rl.outputs["Image"], glare.inputs["Image"])
-    nt.links.new(glare.outputs["Image"], lens.inputs["Image"])
-    nt.links.new(lens.outputs["Image"], cb.inputs["Image"])
+    nt.links.new(glare.outputs["Image"], cb.inputs["Image"])
     nt.links.new(cb.outputs["Image"], curve.inputs["Image"])
-    # vignette
-    ell = nt.nodes.new("CompositorNodeEllipseMask")
-    ell.width = 0.92; ell.height = 0.92
-    blur = nt.nodes.new("CompositorNodeBlur")
-    blur.factor_x = 180; blur.factor_y = 180
-    mix = nt.nodes.new("CompositorNodeMixRGB")
-    mix.blend_type = "MULTIPLY"
-    mix.inputs[0].default_value = 0.22
-    nt.links.new(ell.outputs["Mask"], blur.inputs["Image"])
-    nt.links.new(curve.outputs["Image"], mix.inputs[1])
-    nt.links.new(blur.outputs["Image"], mix.inputs[2])
     comp = nt.nodes.new("CompositorNodeComposite")
-    nt.links.new(mix.outputs["Image"], comp.inputs["Image"])
+    nt.links.new(curve.outputs["Image"], comp.inputs["Image"])
