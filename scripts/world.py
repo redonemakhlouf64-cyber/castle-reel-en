@@ -162,7 +162,7 @@ def layer_group(name, z, coll="Castle"):
 
 
 def build_wall(name, half, height, thick, build_start, build_end, material="stone",
-               gate=True, coll="Castle", layer_time=0.10):
+               gate=True, coll="Castle", layer_time=0.10, collapse_gap=False):
     """Square block wall with a gate gap in the south side."""
     groups = []
     layers = int(round(height / 0.5))
@@ -180,6 +180,8 @@ def build_wall(name, half, height, thick, build_start, build_end, material="ston
         for x in range(-half, half):
             for y in (-half, half - 1):
                 if gate and y == -half and abs(x + .5) < 3.0 and z < 6.0:
+                    continue
+                if collapse_gap and y == -half and -6 <= x < -2:
                     continue
                 _stone_block(f"{name}_s_{li}_{x}_{y}", e, x + .5, y + .5, .25,
                              1.0, t, 0.5, material, li, x, y)
@@ -202,8 +204,38 @@ def _stone_block(name, parent, x, y, z, sx, sy, sz, material, li, bx, by):
     variants = [material, "stone_lt", "stone_dk", "stone"]
     m = variants[rnd.randrange(len(variants))]
     ob = box(name, (x, y, z), (sx * .99, sy * .99, sz * .96), m, "Castle",
-             parent=parent, local=True)
+             parent=parent, local=parent is not None)
     return ob
+
+
+def build_collapse_patch():
+    """Stone facing filling the future breach; at 28.5 s it breaks away in a wave."""
+    rnd = _rnd(444)
+    for li in range(16):
+        z = li * .5 + .25
+        start = T_STONE + li * .10
+        end = min(T_STONE + 2.4, start + .45)
+        for bx in range(-6, -2):
+            x = bx + .5
+            y = -12 + .5
+            ob = _stone_block(f"collapse_fill_{li}_{bx}", None, x, y, z, 1.0, 1.5, .5,
+                              "stone", li, bx, 0)
+            ob.scale = (.001, .001, .001)
+            ob.keyframe_insert("scale", frame=F(0))
+            ob.keyframe_insert("scale", frame=F(start))
+            ob.scale = (.99, 1.485, .48)
+            ob.keyframe_insert("scale", frame=F(end))
+            # collapse wave climbs from bottom-left to top-right
+            tc = 28.48 + li * .035 + (-3 - bx) * .025
+            dit = (x + rnd.uniform(-.9, .9), y - rnd.uniform(.5, 2.6),
+                   rnd.uniform(.2, .7))
+            drot = (rnd.uniform(-1.4, 1.4), rnd.uniform(-.9, .9), rnd.uniform(-.9, .9))
+            ob.keyframe_insert("location", frame=F(tc))
+            ob.keyframe_insert("scale", frame=F(tc))
+            ob.location = dit
+            ob.keyframe_insert("location", frame=F(tc + .62))
+            ob.rotation_euler = drot
+            ob.keyframe_insert("rotation_euler", frame=F(tc + .62))
 
 
 def build_merlons(name, half, z, height=1.2, thick=1.5, build_start=18.2, build_end=19.8,
@@ -260,7 +292,9 @@ def round_tower(name, x, y, radius, height, build_start, build_end, coll="Castle
 
 def build_castle():
     # inner wall x/y +-12, 8 m high
-    build_wall("inner_wall", 12, 8.0, 1.5, T_STONE, T_STONE + 2.4, material="stone")
+    build_wall("inner_wall", 12, 8.0, 1.5, T_STONE, T_STONE + 2.4, material="stone",
+               collapse_gap=True)
+    build_collapse_patch()
     build_merlons("inner_merlons", 12, 8.0, build_start=18.0, build_end=19.4)
     # upper wall extension (raised after the siege tower)
     build_wall("inner_upper", 12, 3.0, 1.5, T_RAISE, T_RAISE + 2.2, material="stone_lt", layer_time=.16)
@@ -495,7 +529,7 @@ def build_gate():
                 "wood_dk" if i % 2 else "black", "Gate", parent=cb, local=True,
                 rot=(0, math.radians(78), math.radians(8)))
     # a single surviving ember glows on the charred timber for the loop shot
-    em = ico("loop_ember", (6.2, -10.65, 1.24), radius=.085, subdiv=1,
+    em = ico("loop_ember", (6.52, -9.95, 1.46), radius=.05, subdiv=1,
              material="fire_hot", coll="FX", scale=(1, 1, 1))
     em.scale = (.001, .001, .001)
     em.keyframe_insert("scale", frame=F(0))
@@ -676,6 +710,10 @@ def build_camp():
     for sx in (-3.7, 3.7):
         box(f"command_banner_{sx}", (sx, -2.4, 4.0), (.15, .15, 6.0), "wood_dk", "Camp", parent=e, local=True)
         box(f"command_flag_{sx}", (sx + .8, -2.4, 6.4), (1.6, .08, 1.1), "black", "Camp", parent=e, local=True)
+    # hero campfires either side of the command tent (clearly read in s18)
+    for k, (x, y) in enumerate([(7.6, -42.4), (-7.8, -42.0), (5.4, -49.6)]):
+        fe = empty(f"hero_campfire_{k}", (x, y, 0), "Camp")
+        fire_pit(fe, 90 + k)
 
 
 def fire_pit(parent, i):
@@ -870,7 +908,8 @@ def build_fire_effects():
     rnd = _rnd(61)
     # Create the shared smoke material up-front with real alpha: mat() caches by
     # name, and the earlier first-call default made every puff fully opaque.
-    mat("smoke", PAL["smoke"], rough=1.0, alpha=.20, noise=0.35)
+    mat("smoke", PAL["smoke"], rough=1.0, alpha=.12, noise=0.35)
+    mat("dust", PAL["dust"], rough=1.0, alpha=.28, noise=.5)
     arrows = []
     for i in range(24):
         t0 = 7.65 + i * .105
@@ -913,7 +952,7 @@ def build_fire_effects():
     smoke = []
     for i in range(16):
         x = rnd.uniform(-10, 10); y = rnd.uniform(-10, 10)
-        ob = ico(f"smoke_{i}", (x, y, 2.0), radius=rnd.uniform(1.0, 2.2), subdiv=2,
+        ob = ico(f"smoke_{i}", (x, y, 2.0), radius=rnd.uniform(1.0, 2.2), subdiv=3,
                  material="smoke", coll="FX", scale=(1, 1, .6))
         ob.active_material = mat("smoke", PAL["smoke"], rough=1.0, alpha=.32, noise=0.4)
         ob.scale = (.001, .001, .001)
@@ -931,23 +970,21 @@ def build_fire_effects():
     for i in range(18):
         x = rnd.uniform(-8, -2); y = rnd.uniform(-15, -10); z = rnd.uniform(0.5, 5)
         ob = ico(f"collapse_dust_{i}", (x, y, z), radius=rnd.uniform(.8, 2.0), subdiv=2,
-                 material="smoke", coll="FX", scale=(1, 1, .7))
-        ob.active_material = mat("smoke", PAL["smoke"], rough=1.0, alpha=.28, noise=0.5)
+                 material="dust", coll="FX", scale=(1, 1, .7))
         ob.scale = (.001, .001, .001)
         ob.keyframe_insert("scale", frame=F(0))
-        ob.keyframe_insert("scale", frame=F(28.0))
+        ob.keyframe_insert("scale", frame=F(28.3))
         ob.scale = (1, 1, .8)
-        ob.keyframe_insert("scale", frame=F(28.4 + i * .03))
-        ob.keyframe_insert("scale", frame=F(31.0))
+        ob.keyframe_insert("scale", frame=F(28.75 + i * .03))
+        ob.keyframe_insert("scale", frame=F(30.7))
         ob.scale = (.001, .001, .001)
-        ob.keyframe_insert("scale", frame=F(31.5))
+        ob.keyframe_insert("scale", frame=F(31.4))
     # impact dust at the gate and at the catapult hit
     for tag, t0, center in [("gate", T_GATE + .2, (0, -13, 3)), ("rock", T_IMPACT, (-5, -12, 5))]:
         for i in range(14):
             x = center[0] + rnd.uniform(-3, 3); y = center[1] + rnd.uniform(-2, 2); z = center[2] + rnd.uniform(-2, 2)
             ob = ico(f"impact_{tag}_{i}", (x, y, z), radius=rnd.uniform(.6, 1.6), subdiv=2,
-                     material="smoke", coll="FX", scale=(1, 1, .7))
-            ob.active_material = mat("smoke", PAL["smoke"], rough=1.0, alpha=.30, noise=0.5)
+                     material="dust", coll="FX", scale=(1, 1, .7))
             ob.scale = (.001, .001, .001)
             ob.keyframe_insert("scale", frame=F(0))
             ob.keyframe_insert("scale", frame=F(t0 - .02))
@@ -990,7 +1027,7 @@ def build_lights():
     # warm lantern beside the well for the moonlit well-digging beat
     well_lamp = V.point("well_lamp", (5.4, -4.8, 2.6), energy=0, radius=.8, color=(1.0, .60, .28))
     # tiny practical glow from the last ember in the final loop shot
-    loop_light = V.point("loop_ember_light", (6.15, -10.3, 1.55), energy=0, radius=.32, color=(1.0, .33, .08))
+    loop_light = V.point("loop_ember_light", (6.72, -9.76, 1.62), energy=0, radius=.30, color=(1.0, .33, .08))
     return {"sun": sun, "gate_torch": gate_torch, "well_lamp": well_lamp, "loop_light": loop_light}
 
 
