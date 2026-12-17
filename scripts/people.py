@@ -286,8 +286,8 @@ def build_cast():
     # ---- wooden-fort work crew outside the south palisade (s02 hero beat) ---
     for i, (x, y, r) in enumerate([(-6.2, -10.3, 180), (-1.4, -10.4, 170), (4.3, -10.2, 190)]):
         w = make_person(f"fort_worker_{i}", x, y, 0, r, "worker", 300 + i)
-        hide(w, 0.0, 14.0, True)
-        hammer(w, 0.2, 13.8, (x, y, 0), r)
+        hide(w, 0.0, 7.3, True)
+        hammer(w, 0.2, 7.1, (x, y, 0), r)
         P[f"fort_worker_{i}"] = w
 
     b2 = make_person("builder_wall", -2.0, -13.0, 0, 90, "builder", 2)
@@ -365,7 +365,7 @@ def build_cast():
                     (6, -33, 0, 90)]
     for i, (x, y, z, r) in enumerate(raider_spots):
         p = make_person(f"raider_{i}", x, y, z, r, "raider", 100 + i)
-        hide(p, 7.2, 31.4, False)
+        hide(p, 7.2, 23.7 if i < 5 else 31.4, False)
         idle(p, 7.4, 17.4, (x, y, z), r, arm_l=10, arm_r=-10, head_turn=15 if i % 2 else -15)
         # run to the wall for the ladder attack
         if i < 5:
