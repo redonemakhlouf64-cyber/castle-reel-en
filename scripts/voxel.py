@@ -52,9 +52,10 @@ PAL = {
     "cloth":     (0.58, 0.52, 0.40, 1),
     "purple":    (0.18, 0.05, 0.20, 1),
     "orange":    (0.58, 0.20, 0.04, 1),
-    "fire":      (1.0, 0.20, 0.012, 1),
-    "fire_hot":  (1.0, 0.52, 0.08, 1),
-    "smoke":     (0.34, 0.33, 0.32, 1),
+    "fire":      (1.0, 0.16, 0.008, 1),
+    "fire_hot":  (1.0, 0.38, 0.035, 1),
+    "smoke":     (0.30, 0.28, 0.26, 1),
+    "dust":      (0.42, 0.38, 0.33, 1),
 }
 
 _MATS = {}
@@ -91,7 +92,7 @@ def mat(name, color=None, rough=0.82, metal=0.0, emit=None, emit_strength=0.0,
         bsdf.inputs["Emission Strength"].default_value = 0.25
     if name in ("fire", "fire_hot", "lava"):
         bsdf.inputs["Emission Color"].default_value = c
-        bsdf.inputs["Emission Strength"].default_value = 3.0 if name == "fire" else 4.6
+        bsdf.inputs["Emission Strength"].default_value = 1.65 if name == "fire" else 2.55
     if emit is not None:
         bsdf.inputs["Emission Color"].default_value = emit
         bsdf.inputs["Emission Strength"].default_value = emit_strength
