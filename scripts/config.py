@@ -149,7 +149,7 @@ def render_plan(preset: str = "final") -> dict:
     presets = {
         "preview": {"width": 540, "height": 960, "samples": 6},
         "standard": {"width": 1080, "height": 1920, "samples": 16},
-        "final": {"width": 1080, "height": 1920, "samples": 32},
+        "final": {"width": 1080, "height": 1920, "samples": 20},
         "4k": {"width": 2160, "height": 3840, "samples": 24},
     }
     p = presets[preset]
