@@ -36,7 +36,7 @@ Everything is original and generated in code; no Minecraft assets, trademarks, o
 
 - **One master Blender scene** (`scripts/world.py`, `scripts/people.py`, `scripts/shots.py`): terrain and mesa, palisade, gate, stone walls, round towers, keep, moat with water, drawbridge and portcullis, village houses, market stalls, farms and wheat, well, granary, enemy camp, battering ram, siege tower, catapult, projectiles, rubble, fire arrows, flames, smoke, embers, dust and a stylised block-figure cast with keyframed performances.
 - **28 keyframed cameras with timeline markers** (`scripts/shots.py`): aerial approach, low tracks, telephoto reveals, interior POVs, overhead crane, close-up hero shots and a loop back to the charred gate beam.
-- **Lighting and grade** (`scripts/voxel.py`, `scripts/shots.py`): physical sky, animated sun colour/energy through dawn, harsh midday, fire-lit dusk, moonlit blockade and golden hour; per-shot exposure opening up night scenes; AgX Punchy colour management, fog glow, lens distortion, colour balance, curves and vignette; denoised Cycles path-tracing with motion blur.
+- **Lighting and grade** (`scripts/voxel.py`, `scripts/shots.py`): physical sky, animated sun colour/energy through dawn, harsh midday, fire-lit dusk, moonlit blockade and golden hour; per-shot exposure opening up night scenes, practical torches, campfires, a well lantern and a granary storefront key; AgX Punchy colour management, subtle highlight fog glow, colour balance and curve grade; denoised Cycles path-tracing with motion blur.
 - **Soundtrack** (`scripts/make_score.py`, `scripts/make_audio.py`): an original orchestral score composed as MIDI in pure Python, performed with the freely licensed GeneralUser GS SoundFont, layered with procedural sound design (wind, fire, arrows, hammering, wall collapses, water, rolling engines, ram impacts, portcullis, catapult and boulder) and ducked under the voice-over. Final loudness −14 LUFS / −1 dBTP.
 - **Voice-over** (`scripts/make_narration.py`): 29 English lines in a cinematic neural voice, each fitted to its exact shot slot, 48 kHz.
 - **Captions** (`scripts/make_captions.py`): styled ASS subtitles with keyword highlights, the full-screen title card and end tag.
@@ -103,9 +103,9 @@ delivery/                  final QC report and contact sheets
 
 - **Preview stills:** dispatch `Stills and storyboard` (`mode=stills`, `preset=preview`, `spec=s01:2.0,s04:12.0,...`). It builds the master scene, renders stills, makes a contact sheet and publishes it to `preview/latest`.
 - **Storyboard:** dispatch the same workflow with `mode=storyboard`.
-- **Final film:** dispatch `Render castle reel (sharded Cycles)` with `preset=final`, `shards=24`, `release=true`. A plan job creates the frame matrix, 24 parallel jobs render contiguous frame ranges with Cycles, then `finalize.py` collects the 2970 PNG frames, burns captions, muxes the audio, runs QC and publishes the MP4 plus QC sheets to the release.
+- **Final film:** dispatch `Render castle reel (sharded Cycles)` with `preset=final`, `shards=20`, `save_blend=true`, `release=true`. A plan job creates the frame matrix, 20 parallel jobs render contiguous frame ranges with Cycles, then `finalize.py` collects the 2970 PNG frames, burns captions, muxes the audio, runs QC and publishes the MP4 plus QC sheets to the release.
 
-Presets: `preview` 540×960 / 6 spp, `standard` 720×1280 / 12 spp, `final` 1080×1920 / 32 spp (delivery), `4k` 2160×3840 / 16 spp.
+Presets: `preview` 540×960 / 6 spp, `standard` 720×1280 / 12 spp, `final` 1080×1920 / 20 spp (delivery), `4k` 2160×3840 / 16 spp.
 
 ## Credits and licences
 
