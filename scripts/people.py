@@ -283,6 +283,12 @@ def build_cast():
     key_all(b, 0, loc=(0, -4.5, 0), rot=0, arm_l=8, arm_r=8, head=0, lean=0)
     idle(b, 0.3, 13.5, (0, -4.5, 0), 0, arm_l=10, arm_r=6)
     P["builder_hill"] = b
+    # ---- wooden-fort work crew outside the south palisade (s02 hero beat) ---
+    for i, (x, y, r) in enumerate([(-6.2, -10.3, 180), (-1.4, -10.4, 170), (4.3, -10.2, 190)]):
+        w = make_person(f"fort_worker_{i}", x, y, 0, r, "worker", 300 + i)
+        hide(w, 0.0, 14.0, True)
+        hammer(w, 0.2, 13.8, (x, y, 0), r)
+        P[f"fort_worker_{i}"] = w
 
     b2 = make_person("builder_wall", -2.0, -13.0, 0, 90, "builder", 2)
     hide(b2, 15.0, 31.5, False)
