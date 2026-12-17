@@ -494,11 +494,17 @@ def build_gate():
         b = box(f"charred_plank_{i}", (0, 0, 1.0 + i * .08), (.38, 2.6, .18),
                 "wood_dk" if i % 2 else "black", "Gate", parent=cb, local=True,
                 rot=(0, math.radians(78), math.radians(8)))
-    # chains (simple vertical iron lines from the gatehouse)
+    # chains (simple vertical iron lines from the gatehouse).  They belong to
+    # the stone gatehouse, so keep them out of the early wooden-fort shots.
     for sx in (-2.3, 2.3):
         for k in range(8):
-            box(f"chain_{sx}_{k}", (sx, -12.5, 6.8 - k * .55), (.09, .09, .55),
-                "iron_lt", "Gate")
+            ch = box(f"chain_{sx}_{k}", (sx, -12.5, 6.8 - k * .55), (.09, .09, .55),
+                     "iron_lt", "Gate")
+            ch.scale = (.001, .001, .001)
+            ch.keyframe_insert("scale", frame=F(0))
+            ch.keyframe_insert("scale", frame=F(T_STONE + .8))
+            ch.scale = (.09, .09, .55)
+            ch.keyframe_insert("scale", frame=F(T_STONE + 1.0))
     return g, p, d
 
 
@@ -860,6 +866,7 @@ def build_fire_effects():
         ob.keyframe_insert("scale", frame=F(t0))
         ob.location = (x0, y0, z0); ob.keyframe_insert("location", frame=F(t0))
         ob.location = (x1, y1, z1); ob.keyframe_insert("location", frame=F(t0 + .45))
+        ob.keyframe_insert("scale", frame=F(t0 + .45))
         ob.scale = (.001, .001, .001); ob.keyframe_insert("scale", frame=F(t0 + .5))
         arrows.append(ob)
     # flame clusters on the palisade
@@ -878,6 +885,8 @@ def build_fire_effects():
         ob.keyframe_insert("scale", frame=F(10.4))
         ob.scale = (.8, .8, 1.9)
         ob.keyframe_insert("scale", frame=F(10.7 + i * .03))
+        # hold full flame through the burn, then snuff it just before the cut
+        ob.keyframe_insert("scale", frame=F(13.9))
         ob.scale = (.001, .001, .001)
         ob.keyframe_insert("scale", frame=F(14.0))
         flames.append(ob)
@@ -893,6 +902,7 @@ def build_fire_effects():
         ob.keyframe_insert("scale", frame=F(10.5))
         ob.scale = (.8, .8, .5)
         ob.keyframe_insert("scale", frame=F(11.5 + i * .08))
+        ob.keyframe_insert("scale", frame=F(13.85))
         ob.location = (x, y, 2.0); ob.keyframe_insert("location", frame=F(10.5))
         ob.location = (x + rnd.uniform(-2, 2), y + rnd.uniform(-2, 2), 7 + rnd.uniform(0, 4))
         ob.keyframe_insert("location", frame=F(14.0))
@@ -923,6 +933,7 @@ def build_fire_effects():
             ob.keyframe_insert("scale", frame=F(0))
             ob.keyframe_insert("scale", frame=F(t0 - .02))
             ob.scale = (1, 1, .8); ob.keyframe_insert("scale", frame=F(t0 + .15 + i * .02))
+            ob.keyframe_insert("scale", frame=F(t0 + 1.25 + i * .02))
             ob.scale = (.001, .001, .001); ob.keyframe_insert("scale", frame=F(t0 + 2.4))
     # embers at the burning wall
     for i in range(24):
@@ -934,6 +945,7 @@ def build_fire_effects():
         ob.keyframe_insert("scale", frame=F(10.6))
         ob.scale = (1, 1, 1); ob.keyframe_insert("scale", frame=F(10.8))
         ob.location = (x, y, z); ob.keyframe_insert("location", frame=F(10.6))
+        ob.keyframe_insert("scale", frame=F(13.1))
         ob.location = (x + rnd.uniform(-2, 2), y + rnd.uniform(-2, 2), z + rnd.uniform(4, 9))
         ob.keyframe_insert("location", frame=F(13.2))
         ob.scale = (.001, .001, .001); ob.keyframe_insert("scale", frame=F(13.4))
@@ -956,7 +968,9 @@ def build_lights():
     V.area("HeroKey", (-4.5, -4.2, 18.8), energy=1100, size=4.0, color=(1.0, .76, .52), target=(0, 9.5, 16.8))
     # torch just inside the gatehouse for the gate-break POV
     gate_torch = V.point("gate_torch", (0.6, -7.2, 4.4), energy=0, radius=.6, color=(1.0, .52, .22))
-    return {"sun": sun, "gate_torch": gate_torch}
+    # warm lantern beside the well for the moonlit well-digging beat
+    well_lamp = V.point("well_lamp", (5.4, -4.8, 2.6), energy=0, radius=.8, color=(1.0, .60, .28))
+    return {"sun": sun, "gate_torch": gate_torch, "well_lamp": well_lamp}
 
 
 def build_sky():
