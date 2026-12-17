@@ -90,7 +90,7 @@ def build_terrain():
     ]:
         ob = box(nm, loc, size, "sand_light", "Moat")
         ob.keyframe_insert("scale", frame=F(T_MOAT - 0.2))
-        ob.scale = (size[0], size[1], 0.001)
+        ob.scale = (.001, .001, .001)
         ob.keyframe_insert("scale", frame=F(T_MOAT + 0.5))
         covers.append(ob)
     # water volume (appears when the moat floods)
@@ -529,8 +529,10 @@ def build_gate():
                 "wood_dk" if i % 2 else "black", "Gate", parent=cb, local=True,
                 rot=(0, math.radians(78), math.radians(8)))
     # a single surviving ember glows on the charred timber for the loop shot
-    em = ico("loop_ember", (6.52, -9.95, 1.46), radius=.05, subdiv=1,
-             material="fire_hot", coll="FX", scale=(1, 1, 1))
+    ember_mat = mat("ember", (0.85, 0.12, 0.008, 1), rough=.55,
+                    emit=(1.0, 0.16, 0.008), emit_strength=1.35)
+    em = ico("loop_ember", (6.52, -9.95, 1.46), radius=.045, subdiv=2,
+             material=ember_mat, coll="FX", scale=(1, 1, 1))
     em.scale = (.001, .001, .001)
     em.keyframe_insert("scale", frame=F(0))
     em.keyframe_insert("scale", frame=F(96.48))
@@ -631,7 +633,7 @@ def build_granary():
             sx = 3.05 + (i // 2) * .72
             sz = .55 + (i % 2) * .92
             s = box(f"grain_sack_{i}_{j}", (sx, -1.7 + j * .85, sz),
-                    (.7, .8, .95), "wheat", "Village", parent=e, local=True,
+                    (.7, .8, .95), "wheat_lt", "Village", parent=e, local=True,
                     rot=(0, 0, .07 * (i - j)))
             s.scale = (.001, .001, .001)
             s.keyframe_insert("scale", frame=F(T_GRANARY + j * .12))
@@ -1028,7 +1030,10 @@ def build_lights():
     well_lamp = V.point("well_lamp", (5.4, -4.8, 2.6), energy=0, radius=.8, color=(1.0, .60, .28))
     # tiny practical glow from the last ember in the final loop shot
     loop_light = V.point("loop_ember_light", (6.72, -9.76, 1.62), energy=0, radius=.30, color=(1.0, .33, .08))
-    return {"sun": sun, "gate_torch": gate_torch, "well_lamp": well_lamp, "loop_light": loop_light}
+    # warm bounce in the granary storefront so the wheat harvest reads in s21
+    granary_key = V.point("granary_key", (-1.9, -4.5, 3.1), energy=0, radius=1.1, color=(1.0, .72, .34))
+    return {"sun": sun, "gate_torch": gate_torch, "well_lamp": well_lamp,
+            "loop_light": loop_light, "granary_key": granary_key}
 
 
 def build_sky():
