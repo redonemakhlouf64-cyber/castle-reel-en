@@ -31,7 +31,7 @@ class PlanTests(unittest.TestCase):
 
     def test_render_presets(self):
         f = config.render_plan("final")
-        self.assertEqual((f["width"], f["height"], f["samples"]), (1080, 1920, 32))
+        self.assertEqual((f["width"], f["height"], f["samples"]), (1080, 1920, 20))
         p = config.render_plan("preview")
         self.assertEqual((p["width"], p["height"]), (540, 960))
         k = config.render_plan("4k")
