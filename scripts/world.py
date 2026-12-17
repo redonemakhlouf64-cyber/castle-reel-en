@@ -494,6 +494,15 @@ def build_gate():
         b = box(f"charred_plank_{i}", (0, 0, 1.0 + i * .08), (.38, 2.6, .18),
                 "wood_dk" if i % 2 else "black", "Gate", parent=cb, local=True,
                 rot=(0, math.radians(78), math.radians(8)))
+    # a single surviving ember glows on the charred timber for the loop shot
+    em = ico("loop_ember", (6.2, -10.65, 1.24), radius=.085, subdiv=1,
+             material="fire_hot", coll="FX", scale=(1, 1, 1))
+    em.scale = (.001, .001, .001)
+    em.keyframe_insert("scale", frame=F(0))
+    em.keyframe_insert("scale", frame=F(96.48))
+    for t, sc in [(96.62, 1.0), (97.3, .78), (98.0, 1.15), (98.6, .82), (99.0, 1.0)]:
+        em.scale = (sc, sc, sc)
+        em.keyframe_insert("scale", frame=F(t))
     # chains (simple vertical iron lines from the gatehouse).  They belong to
     # the stone gatehouse, so keep them out of the early wooden-fort shots.
     for sx in (-2.3, 2.3):
@@ -514,9 +523,9 @@ def build_gate():
 def build_village():
     rnd = _rnd(31)
     # modest flat-roof houses inside the outer ward
-    specs = [(18.5, -5, 4, 3.5), (22, 3, 3.5, 3), (18, 11, 3, 4),
-             (-20, -3, 4, 3.5), (-18, 7, 3, 3), (8, 18, 4, 3),
-             (-7, 19, 3.5, 3.2), (-18, -12, 3, 3), (17, -15, 3.5, 3)]
+    specs = [(20.5, -5, 4, 3.5), (24, 3, 3.5, 3), (19, 11, 3, 4),
+             (-20.5, -3, 4, 3.5), (-18, 7, 3, 3), (8, 18, 4, 3),
+             (-7, 19, 3.5, 3.2), (-19, -12, 3, 3), (25, -12, 3.5, 3)]
     for i, (x, y, w, d) in enumerate(specs):
         e = empty(f"village_house_{i}", (x, y, 0), "Village")
         box(f"vhouse_body_{i}", (0, 0, 1.6), (w, d, 3.2), "sand_light" if i % 2 else "stone_lt", "Village", parent=e, local=True)
@@ -530,7 +539,7 @@ def build_village():
         # roof clutter
         box(f"vhouse_crate_{i}", (w * .3, d * .25, 3.65), (.7, .7, .7), "wood", "Village", parent=e, local=True)
     # market stalls
-    for i, (x, y, c) in enumerate([(17, -12, "teal"), (21, -15, "red"), (-18, -11, "wheat")]):
+    for i, (x, y, c) in enumerate([(24, -6, "teal"), (28, 2, "red"), (-23, -6, "wheat")]):
         e = empty(f"stall_{i}", (x, y, 0), "Village")
         for sx in (-1.3, 1.3):
             for sy in (-1, 1):
@@ -581,17 +590,24 @@ def build_granary():
     box("granary_body", (0, 0, 1.8), (5.5, 4.5, 3.6), "sand_light", "Village", parent=e, local=True)
     box("granary_roof", (0, 0, 3.75), (6.2, 5.2, .35), "wood_dk", "Village", parent=e, local=True)
     box("granary_door", (0, -2.28, 1.2), (1.6, .12, 2.4), "wood", "Village", parent=e, local=True)
-    # wheat sacks fill the open side
+    # golden sacks stacked outside the open east side (2 deep x 5 long x 2 high)
     sacks = []
     for i in range(4):
         for j in range(5):
-            s = box(f"grain_sack_{i}_{j}", (2.28, -1.6 + j * .8, .5 + (i % 2) * .6),
-                    (.6, .7, .9), "wheat", "Village", parent=e, local=True, rot=(0, 0, .08 * (i - j)))
+            sx = 3.05 + (i // 2) * .72
+            sz = .55 + (i % 2) * .92
+            s = box(f"grain_sack_{i}_{j}", (sx, -1.7 + j * .85, sz),
+                    (.7, .8, .95), "wheat", "Village", parent=e, local=True,
+                    rot=(0, 0, .07 * (i - j)))
             s.scale = (.001, .001, .001)
             s.keyframe_insert("scale", frame=F(T_GRANARY + j * .12))
-            s.scale = (.6, .7, .9)
+            s.scale = (.7, .85, 1.0)
             s.keyframe_insert("scale", frame=F(T_GRANARY + .5 + j * .12))
             sacks.append(s)
+    # low timber canopy over the wheat store
+    box("granary_store_roof", (3.45, 0, 3.25), (2.0, 5.0, .22), "wood", "Village", parent=e, local=True)
+    for sy in (-2.2, 2.2):
+        box(f"granary_store_post_{sy}", (4.25, sy, 1.6), (.16, .16, 3.2), "wood_dk", "Village", parent=e, local=True)
     return sacks
 
 
@@ -852,17 +868,20 @@ def build_ladders():
 def build_fire_effects():
     """Fire arrows, palisade flames and dust/smoke."""
     rnd = _rnd(61)
+    # Create the shared smoke material up-front with real alpha: mat() caches by
+    # name, and the earlier first-call default made every puff fully opaque.
+    mat("smoke", PAL["smoke"], rough=1.0, alpha=.20, noise=0.35)
     arrows = []
-    for i in range(14):
-        t0 = 7.7 + i * .18
+    for i in range(24):
+        t0 = 7.65 + i * .105
         x0 = rnd.uniform(-18, 18); y0 = -33; z0 = 1.5 + rnd.uniform(-.4, 1.0)
         x1 = rnd.uniform(-8, 8); y1 = -9.2; z1 = 2.2 + rnd.uniform(-.3, 1.2)
-        ob = box(f"fire_arrow_{i}", (x0, y0, z0), (.12, 1.6, .12), "fire_hot", "FX")
+        ob = box(f"fire_arrow_{i}", (x0, y0, z0), (.18, 2.1, .18), "fire_hot", "FX")
         ob.rotation_euler = (math.radians(10), 0, 0)
         ob.scale = (.001, .001, .001)
         ob.keyframe_insert("scale", frame=F(0))
         ob.keyframe_insert("scale", frame=F(t0 - .1))
-        ob.scale = (.12, 1.6, .12)
+        ob.scale = (.18, 2.1, .18)
         ob.keyframe_insert("scale", frame=F(t0))
         ob.location = (x0, y0, z0); ob.keyframe_insert("location", frame=F(t0))
         ob.location = (x1, y1, z1); ob.keyframe_insert("location", frame=F(t0 + .45))
@@ -894,7 +913,7 @@ def build_fire_effects():
     smoke = []
     for i in range(16):
         x = rnd.uniform(-10, 10); y = rnd.uniform(-10, 10)
-        ob = ico(f"smoke_{i}", (x, y, 2.0), radius=rnd.uniform(1, 2.2), subdiv=1,
+        ob = ico(f"smoke_{i}", (x, y, 2.0), radius=rnd.uniform(1.0, 2.2), subdiv=2,
                  material="smoke", coll="FX", scale=(1, 1, .6))
         ob.active_material = mat("smoke", PAL["smoke"], rough=1.0, alpha=.32, noise=0.4)
         ob.scale = (.001, .001, .001)
@@ -911,7 +930,7 @@ def build_fire_effects():
     # collapse dust
     for i in range(18):
         x = rnd.uniform(-8, -2); y = rnd.uniform(-15, -10); z = rnd.uniform(0.5, 5)
-        ob = ico(f"collapse_dust_{i}", (x, y, z), radius=rnd.uniform(.8, 2.0), subdiv=1,
+        ob = ico(f"collapse_dust_{i}", (x, y, z), radius=rnd.uniform(.8, 2.0), subdiv=2,
                  material="smoke", coll="FX", scale=(1, 1, .7))
         ob.active_material = mat("smoke", PAL["smoke"], rough=1.0, alpha=.28, noise=0.5)
         ob.scale = (.001, .001, .001)
@@ -926,7 +945,7 @@ def build_fire_effects():
     for tag, t0, center in [("gate", T_GATE + .2, (0, -13, 3)), ("rock", T_IMPACT, (-5, -12, 5))]:
         for i in range(14):
             x = center[0] + rnd.uniform(-3, 3); y = center[1] + rnd.uniform(-2, 2); z = center[2] + rnd.uniform(-2, 2)
-            ob = ico(f"impact_{tag}_{i}", (x, y, z), radius=rnd.uniform(.6, 1.6), subdiv=1,
+            ob = ico(f"impact_{tag}_{i}", (x, y, z), radius=rnd.uniform(.6, 1.6), subdiv=2,
                      material="smoke", coll="FX", scale=(1, 1, .7))
             ob.active_material = mat("smoke", PAL["smoke"], rough=1.0, alpha=.30, noise=0.5)
             ob.scale = (.001, .001, .001)
@@ -970,7 +989,9 @@ def build_lights():
     gate_torch = V.point("gate_torch", (0.6, -7.2, 4.4), energy=0, radius=.6, color=(1.0, .52, .22))
     # warm lantern beside the well for the moonlit well-digging beat
     well_lamp = V.point("well_lamp", (5.4, -4.8, 2.6), energy=0, radius=.8, color=(1.0, .60, .28))
-    return {"sun": sun, "gate_torch": gate_torch, "well_lamp": well_lamp}
+    # tiny practical glow from the last ember in the final loop shot
+    loop_light = V.point("loop_ember_light", (6.15, -10.3, 1.55), energy=0, radius=.32, color=(1.0, .33, .08))
+    return {"sun": sun, "gate_torch": gate_torch, "well_lamp": well_lamp, "loop_light": loop_light}
 
 
 def build_sky():
