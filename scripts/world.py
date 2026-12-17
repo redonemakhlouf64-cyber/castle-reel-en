@@ -530,7 +530,7 @@ def build_gate():
                 rot=(0, math.radians(78), math.radians(8)))
     # a single surviving ember glows on the charred timber for the loop shot
     ember_mat = mat("ember", (0.85, 0.12, 0.008, 1), rough=.55,
-                    emit=(1.0, 0.16, 0.008), emit_strength=1.35)
+                    emit=(1.0, 0.16, 0.008, 1.0), emit_strength=1.35)
     em = ico("loop_ember", (6.52, -9.95, 1.46), radius=.045, subdiv=2,
              material=ember_mat, coll="FX", scale=(1, 1, 1))
     em.scale = (.001, .001, .001)
