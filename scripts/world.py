@@ -304,6 +304,21 @@ def build_castle():
             ob.location.z += 8.0
     build_merlons("inner_top_merlons", 12, 11.0, build_start=T_RAISE + 1.2, build_end=T_RAISE + 2.6,
                   material="stone_lt")
+    # projecting parapet walk so the late-night sentries stand clearly on top
+    walk = empty("upper_walk", (0, 0, 0), "Castle")
+    walk.scale = (.001, .001, .001)
+    walk.keyframe_insert("scale", frame=F(0))
+    walk.keyframe_insert("scale", frame=F(T_RAISE + 1.0))
+    walk.scale = (1, 1, 1)
+    walk.keyframe_insert("scale", frame=F(T_RAISE + 2.4))
+    for nm, loc, size in [
+        ("n", (0, 12.95, 10.8), (25.6, 1.4, .4)),
+        ("s", (0, -12.95, 10.8), (25.6, 1.4, .4)),
+        ("e", (12.95, 0, 10.8), (1.4, 25.6, .4)),
+        ("w", (-12.95, 0, 10.8), (1.4, 25.6, .4)),
+    ]:
+        box(f"upper_walk_{nm}", loc, size, "stone_lt", "Castle",
+            parent=walk, local=True)
     # lower merlons vanish when the wall is raised
     for ob in bpy.data.collections.get("Castle").objects:
         if ob.name.startswith("inner_merlons"):
