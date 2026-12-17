@@ -128,10 +128,11 @@ def build_cameras(scene):
     make("s17", [(56.5, (0, -25, 2.2), (0, -12, 4.5), 35),
                  (58.0, (2, -22, 2.6), (0, -12, 4.8), 38),
                  (60.0, (4, -20, 3.0), (0, -12, 5.0), 42)])
-    # 18 blockade
-    make("s18", [(60.0, (46, -54, 25), (0, -16, 5.5), 34),
-                 (61.8, (38, -46, 21), (0, -15.5, 5.8), 37),
-                 (63.5, (30, -39, 18), (0, -15, 6.2), 41)])
+    # 18 blockade: from behind the enemy camp, fires in the foreground and
+    # the torch-lit castle waiting on the horizon.
+    make("s18", [(60.0, (5, -69, 12.5), (0, -30, 5.0), 24),
+                 (61.8, (2, -66, 11.8), (0, -28, 5.3), 26),
+                 (63.5, (-2, -63, 11.2), (0, -26, 5.6), 28)])
     # 19 months pass, dolly along the parapet
     make("s19", [(63.5, (-22, -25, 11.4), (-12, -12, 9.4), 50),
                  (65.5, (0, -25, 11.0), (0, -12, 9.4), 50),
@@ -190,7 +191,8 @@ def animate_environment(world):
         (4.0, 20, 36, 3.0, (1.0, .80, .60), .30),
         (7.5, 30, 42, 3.1, (1.0, .86, .70), .31),
         (10.4, 30, 42, 3.0, (1.0, .84, .66), .30),
-        (10.5, -4, 60, .12, (.55, .62, 1.0), .12),
+        (10.5, -6, 60, .14, (.55, .62, 1.0), .10),
+        (13.95, -6, 60, .14, (.55, .62, 1.0), .10),
         (14.0, 36, -15, 3.1, (1.0, .86, .70), .30),
         (17.5, 40, -10, 3.2, (1.0, .88, .74), .31),
         (31.5, 60, 30, 3.4, (1.0, .96, .88), .31),
@@ -200,16 +202,18 @@ def animate_environment(world):
         (49.5, 24, 35, 2.6, (1.0, .72, .46), .28),
         (53.0, 12, 35, 1.6, (1.0, .58, .36), .24),
         (56.5, 6, 35, 1.0, (1.0, .46, .26), .20),
-        (60.0, 22, 145, .62, (.50, .62, 1.0), .15),
-        (67.5, 24, 160, .55, (.42, .54, 1.0), .14),
-        (71.5, 8, 15, 1.4, (1.0, .68, .44), .24),
+        (60.0, -10, 145, 1.35, (.50, .64, 1.0), .12),
+        (67.5, -13, 160, 1.15, (.42, .56, 1.0), .11),
+        (71.4, -13, 160, 1.15, (.42, .56, 1.0), .11),
+        (71.5, 8, 15, 2.0, (1.0, .68, .44), .28),
         (75.0, 22, -30, 2.6, (1.0, .82, .62), .28),
         (79.5, 38, -25, 3.1, (1.0, .90, .74), .30),
         (82.0, 46, -20, 3.4, (1.0, .96, .86), .31),
         (86.0, 14, 45, 3.6, (1.0, .72, .42), .30),
-        (90.0, 9, 50, 3.1, (1.0, .58, .32), .27),
-        (93.5, 6, 52, 2.1, (1.0, .50, .28), .23),
-        (96.5, 2, 55, .75, (.85, .55, .42), .16),
+        (90.0, 10, 50, 3.2, (1.0, .58, .32), .28),
+        (93.5, 8, 52, 2.5, (1.0, .55, .30), .26),
+        (96.5, 7, 55, 2.1, (.98, .58, .35), .24),
+        (99.0, 7, 55, 2.0, (.98, .58, .35), .24),
     ]
     for t, elev, az, energy, color, strength in states:
         f = F(t)
@@ -221,15 +225,18 @@ def animate_environment(world):
         sun.data.color = color
         sun.data.keyframe_insert("energy", frame=f)
         sun.data.keyframe_insert("color", frame=f)
-        sun.rotation_euler = (D(90 - elev), 0, D(az))
+        # At night the key light is the moon: keep it above the horizon even
+        # though the sky dome itself is keyed below the horizon.
+        light_elev = elev if elev >= 8 else (36 if elev < 0 else 12)
+        sun.rotation_euler = (D(90 - light_elev), 0, D(az))
         sun.keyframe_insert("rotation_euler", frame=f)
         bg.inputs["Strength"].default_value = strength
         bg.inputs["Strength"].keyframe_insert("default_value", frame=f)
 
     # per-shot exposure: open up the moonlit night and final dusk
     cuts = [(0.0, -.55), (10.5, -.15), (14.0, -.55), (49.5, -.50), (53.0, -.12),
-            (56.5, .12), (60.0, 1.75), (67.5, 1.85), (71.5, -.05), (75.0, -.55),
-            (82.0, -.55), (86.0, -.55), (90.0, -.45), (93.5, -.15), (96.5, .20)]
+            (56.5, .12), (60.0, 1.55), (67.5, 1.65), (71.5, -.05), (75.0, -.55),
+            (82.0, -.55), (86.0, -.55), (90.0, -.45), (93.5, -.25), (96.5, -.35)]
     scene = bpy.context.scene
     prev = cuts[0][1]
     for t, val in cuts:
@@ -266,6 +273,11 @@ def animate_environment(world):
         for t, e in [(0, 0), (52.7, 0), (53.0, 900), (56.5, 800), (60.0, 300), (62.0, 0)]:
             torch.data.energy = e
             torch.data.keyframe_insert("energy", frame=F(t))
+    lamp = world["lights"].get("well_lamp")
+    if lamp:
+        for t, e in [(0, 0), (67.3, 0), (67.6, 260), (71.45, 260), (71.6, 0)]:
+            lamp.data.energy = e
+            lamp.data.keyframe_insert("energy", frame=F(t))
 
 
 def camera_for_frame(cams):
