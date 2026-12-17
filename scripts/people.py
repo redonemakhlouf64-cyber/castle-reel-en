@@ -329,9 +329,10 @@ def build_cast():
         hide(p, 18.0, 31.2, False)
         idle(p, 18.2, 31.0, (x, y, z), r, arm_l=8, arm_r=-8, head_turn=15 if i % 2 else -15)
         P[f"guard_{i}"] = p
-        p2 = make_person(f"guard_late_{i}", x, y, 11 if z == 8 else z, r, "guard", 60 + i)
+        late_y = 12.9 if y == 12 else y
+        p2 = make_person(f"guard_late_{i}", x, late_y, 11 if z == 8 else z, r, "guard", 60 + i)
         hide(p2, 49.5, 67.5, False)
-        idle(p2, 49.7, 67.3, (x, y, 11), r, arm_l=8, arm_r=-8, head_turn=10 if i % 2 else -10)
+        idle(p2, 49.7, 67.3, (x, late_y, 11), r, arm_l=8, arm_r=-8, head_turn=10 if i % 2 else -10)
         P[f"guard_late_{i}"] = p2
         p3 = make_person(f"guard_final_{i}", x, y, 11, r, "guard", 80 + i)
         hide(p3, 85.5, 99.0, False)
