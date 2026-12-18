@@ -13,8 +13,12 @@ A 99-second, English-language cinematic reimagining of the viral castle-building
 | **Audio** | AAC stereo 48 kHz, −14 LUFS integrated, original score + sound design + English voice-over |
 | **Captions** | Burned-in English captions, gold keyword highlights, title card and end tag |
 | **Release** | [v1.0 final](https://github.com/redonemakhlouf64-cyber/castle-reel-en/releases/tag/v1-0-final) |
-| **Preview** | [`preview/latest/sheet.jpg`](preview/latest/sheet.jpg) |
-| **QC** | [`delivery/finalize_report.json`](delivery/finalize_report.json) · [`delivery/`](delivery/) contact sheets |
+| **Status** | Final CI run [#50096302197](https://github.com/redonemakhlouf64-cyber/castle-reel-en/actions/runs/50096302197) — all 23 jobs succeeded; 2970 frames, full decode clean, all QC checks passed |
+| **SHA-256** | `2bf0d3327775afa9196cf3eda97b40b982eb07eecd99dff4d36549e21b27efda` |
+| **Preview** | [`preview/latest/sheet.jpg`](preview/latest/sheet.jpg) — full-film contact sheet, one frame every 2 s |
+| **QC** | [`delivery/finalize_report.json`](delivery/finalize_report.json) · [`delivery/`](delivery/) contact sheets every 20 s and full timeline |
+
+**Verified deliverable (`v1-0-final`):** 53,612,857-byte MP4; H.264 High / yuv420p / 1080×1920 at 30 fps; 2970 decoded frames; AAC stereo 48 kHz; measured loudness −13.97 LUFS integrated, −1.50 dBTP; full decode and black/freeze scans clean (`all_checks_pass: true`). The final master passed through 23 successful CI jobs (plan, `.blend` archive, 20 parallel Cycles shards, finalize/release).
 
 ## The story
 
