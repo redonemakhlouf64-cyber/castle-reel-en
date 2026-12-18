@@ -245,30 +245,35 @@ def main():
     if not args.no_sheets and (shutil.which("ffmpeg") is not None):
         sheets_dir.mkdir(parents=True, exist_ok=True)
         t0 = time.time()
-        # overview: one frame every 2 s -> 30 tiles (6x5)
+        # overview: one frame every 2 s across the full runtime -> up to 50 tiles (8x7)
         ov = sheets_dir / "contact_every2s.jpg"
         run(["ffmpeg", "-y", "-v", "error", "-i", str(out), "-vf",
-             "fps=1/2,scale=270:480:flags=lanczos,tile=6x5:padding=4:margin=4:color=0x101418",
+             "fps=1/2,scale=180:320:flags=lanczos,tile=8x7:padding=4:margin=4:color=0x101418",
              "-frames:v", "1", "-q:v", "2", str(ov)])
         sheets.append(ov.name)
-        # three 20 s sections at 1 fps -> 20 tiles each (5x4)
-        for k, tsec in enumerate((0, 20, 40)):
-            sp = sheets_dir / f"contact_1s_{tsec:02d}-{tsec + 20:02d}s.jpg"
-            run(["ffmpeg", "-y", "-v", "error", "-ss", str(tsec), "-t", "20", "-i", str(out), "-vf",
+        # five 20 s sections at 1 fps -> 20 tiles each (5x4), covering the whole film
+        for k, tsec in enumerate((0, 20, 40, 60, 80)):
+            if tsec >= DUR:
+                break
+            end = min(tsec + 20, int(DUR))
+            sp = sheets_dir / f"contact_1s_{tsec:02d}-{end:02d}s.jpg"
+            run(["ffmpeg", "-y", "-v", "error", "-ss", str(tsec), "-t", str(end - tsec),
+                 "-i", str(out), "-vf",
                  "fps=1,scale=270:480:flags=lanczos,tile=5x4:padding=4:margin=4:color=0x101418",
                  "-frames:v", "1", "-q:v", "2", str(sp)])
             sheets.append(sp.name)
-        # subtitle spot-check sheet (full-res crops of caption area at key lines)
-        cap_times = [0.9, 5.9, 17.4, 27.5, 30.2, 33.8, 41.6, 47.0, 52.2, 56.6, 58.6]
+        # subtitle spot-check sheet (full-res crops of caption area across all 29 lines)
+        cap_times = [0.9, 12.0, 22.5, 29.0, 35.6, 43.0, 51.0, 56.8, 65.0, 73.5,
+                     80.5, 87.5, 91.5, 94.5, 98.4]
         crops_dir = sheets_dir / "_caption_crops"
         crops_dir.mkdir(parents=True, exist_ok=True)
         for i, ct in enumerate(cap_times):
             run(["ffmpeg", "-y", "-v", "error", "-ss", f"{ct:.2f}", "-i", str(out),
                  "-frames:v", "1", "-vf", "crop=iw:ih*0.22:0:ih*0.74", "-q:v", "2",
                  str(crops_dir / f"cap_{i:02d}.jpg")])
-        # combine caption crops into one vertical-friendly grid (2 cols x 6 rows)
+        # combine caption crops into one compact grid (3 cols x 5 rows)
         run(["ffmpeg", "-y", "-v", "error", "-pattern_type", "glob", "-i", str(crops_dir / "cap_*.jpg"),
-             "-vf", "scale=540:-1,tile=2x6:padding=4:margin=4:color=0x101418", "-frames:v", "1",
+             "-vf", "scale=540:-1,tile=3x5:padding=4:margin=4:color=0x101418", "-frames:v", "1",
              "-q:v", "2", str(sheets_dir / "caption_spotcheck.jpg")])
         shutil.rmtree(crops_dir, ignore_errors=True)
         sheets.append("caption_spotcheck.jpg")
